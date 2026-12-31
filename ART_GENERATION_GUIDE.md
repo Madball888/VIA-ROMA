@@ -199,9 +199,11 @@ Animation emphasis: disciplined shield advancement, precise gladius strikes, sho
 
 > Extra fingers, extra limbs, changing face, changing hair, changing armor, inconsistent weapon, different body proportions between frames, cropped feet, cropped hair, cropped weapon, front view, left-facing character, background scenery, rocks, floor, cast shadow, text, letters, logo, watermark, border, duplicate character, blurry low-detail clothing, flat stick-figure anatomy.
 
-## 8. Current cleaned reference
+## 8. Current references
 
 Valeria’s approved dual-sword reference is installed at `art/auxilia/idle.png`. The green screen, rock base, platform badges, and watermark have been removed. Use this cleaned image as the visual reference for every Valeria animation frame; do not redesign her face, hair, costume, or weapons.
+
+An additional full-body reference is stored unchanged at `art/auxilia/reference.png`. The playable puppet uses the cleaned idle image and the segmented textures in `art/puppets/auxilia/`; the additional reference does not replace the working rig.
 
 ## 9. Required pilot before mass production
 

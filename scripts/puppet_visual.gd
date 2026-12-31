@@ -13,6 +13,11 @@ var origin = Vector2(365, 800)
 var source_height = 1418.0
 var cycle = 0.0
 var time = 0.0
+var plant_shift = {"near": 0.0, "far": 0.0}
+var swing_shift = {"near": 0.0, "far": 0.0}
+var previous_phase = {"near": 0.0, "far": 0.0}
+var current_factor = 1.0
+var current_depth_scale = 1.0
 
 func _ready() -> void:
 	var path = "res://art/puppets/%s/rig.json" % fighter.kind
@@ -24,16 +29,18 @@ func _ready() -> void:
 	for key in rig["action_joints"]:
 		action_joints[key] = _vec(rig["action_joints"][key])
 	_add_part("far_shin", 0)
-	_add_part("far_thigh", 1)
-	_add_part("near_shin", 2)
-	_add_part("near_thigh", 3)
-	_add_part("body", 4)
-	_add_part("sword_far", 3)
-	_add_part("torso", 4)
-	_add_part("head", 5)
-	_add_part("arm_upper", 6)
-	_add_part("arm_lower", 7)
-	_add_part("sword_near", 8)
+	_add_part("far_foot", 1)
+	_add_part("far_thigh", 2)
+	_add_part("near_shin", 3)
+	_add_part("near_foot", 4)
+	_add_part("near_thigh", 5)
+	_add_part("body", 6)
+	_add_part("sword_far", 5)
+	_add_part("torso", 6)
+	_add_part("head", 7)
+	_add_part("arm_upper", 8)
+	_add_part("arm_lower", 9)
+	_add_part("sword_near", 10)
 	_update_pose(0.0)
 
 func _process(delta: float) -> void:
@@ -67,6 +74,13 @@ func _update_pose(delta: float) -> void:
 		blend = maxf(blend, 0.75)
 	else:
 		blend = 0.15
+	if state == "walk":
+		var local_speed = fighter.velocity.x / maxf(0.001, current_factor * current_depth_scale * fighter.facing)
+		_update_plant("near", cycle, local_speed, delta)
+		_update_plant("far", cycle + PI, local_speed, delta)
+	else:
+		plant_shift["near"] = move_toward(plant_shift["near"], 0.0, delta * 240.0)
+		plant_shift["far"] = move_toward(plant_shift["far"], 0.0, delta * 240.0)
 	if state == "jump":
 		blend = 0.65
 	elif state == "dash":
@@ -75,14 +89,14 @@ func _update_pose(delta: float) -> void:
 	elif state == "parry":
 		roll += 0.08
 	elif state == "light":
-		roll -= 0.22 * sin(clampf(fighter.state_time / 0.34, 0.0, 1.0) * PI)
+		roll += _attack_roll(fighter.state_time / 0.34, 0.28, 0.52, 0.12, -0.28)
 	elif state == "heavy":
-		roll -= 0.32 * sin(clampf(fighter.state_time / 0.62, 0.0, 1.0) * PI)
+		roll += _attack_roll(fighter.state_time / 0.62, 0.38, 0.60, 0.18, -0.38)
 		bob += 8.0 * sin(clampf(fighter.state_time / 0.62, 0.0, 1.0) * PI)
 	elif state == "kick":
 		roll -= 0.18 * sin(clampf(fighter.state_time / 0.38, 0.0, 1.0) * PI)
 	elif state == "execute":
-		roll -= 0.35 * sin(clampf(fighter.state_time / 0.85, 0.0, 1.0) * PI)
+		roll += _attack_roll(fighter.state_time / 0.85, 0.32, 0.55, 0.15, -0.35)
 	elif state == "hurt":
 		roll += 0.25 * sin(fighter.state_time * 22.0) * maxf(0.0, 1.0 - fighter.state_time / 0.32)
 	elif state == "stunned":
@@ -96,13 +110,16 @@ func _update_pose(delta: float) -> void:
 	if state == "jump":
 		a = _pose_from_angles(near, 0.55, -0.85)
 		b = _pose_from_angles(far, -0.35, -0.65)
+		a["foot_roll"] = -0.35
+		b["foot_roll"] = 0.25
 	elif state == "kick":
 		var progress = clampf(fighter.state_time / 0.38, 0.0, 1.0)
 		var kick_angle = 1.15 * sin(progress * PI)
 		a = _pose_from_angles(near, lerpf(a["t"], kick_angle, 0.85), lerpf(a["s"], kick_angle - 0.75 * sin(progress * PI), 0.85))
+		a["foot_roll"] = -0.45 * sin(progress * PI)
 	var hy = -maxf(a["drop"], b["drop"])
-	var near_hip = Vector2(lerpf(near["hip"].x - origin.x, -20.0, blend), hy + lerpf(near["hip"].y - origin.y, 0.0, blend))
-	var far_hip = Vector2(lerpf(far["hip"].x - origin.x, 20.0, blend), hy + lerpf(far["hip"].y - origin.y, 0.0, blend))
+	var near_hip = Vector2(lerpf(near["hip"].x - origin.x, -20.0, blend) + plant_shift["near"] * blend, hy + lerpf(near["hip"].y - origin.y, 0.0, blend))
+	var far_hip = Vector2(lerpf(far["hip"].x - origin.x, 20.0, blend) + plant_shift["far"] * blend, hy + lerpf(far["hip"].y - origin.y, 0.0, blend))
 	_set_leg("far", far, b, far_hip)
 	_set_leg("near", near, a, near_hip)
 	var body_position = Vector2(0, hy + 5.0 + bob)
@@ -112,73 +129,56 @@ func _update_pose(delta: float) -> void:
 	_update_action_parts(state, body_position, body_rotation)
 	var visual_y = Data.depth_y(fighter.depth) - Data.GROUND
 	position = Vector2(0, visual_y)
-	var depth_scale = 0.84 + fighter.depth * 0.16
-	var factor = Data.sprite_height(fighter.kind) / source_height
-	scale = Vector2(fighter.facing * factor * depth_scale, factor * depth_scale)
+	current_depth_scale = 0.84 + fighter.depth * 0.16
+	current_factor = Data.sprite_height(fighter.kind) / source_height
+	scale = Vector2(fighter.facing * current_factor * current_depth_scale, current_factor * current_depth_scale)
 	var tint = Color(1.45, 1.45, 1.45) if fighter.flash > 0.0 else Color.WHITE
 	for part in parts.values():
 		part.modulate = tint
-	parts["far_shin"].modulate = tint * Color(0.72, 0.72, 0.72, 1.0)
-	parts["far_thigh"].modulate = tint * Color(0.72, 0.72, 0.72, 1.0)
+	for part_name in ["far_shin", "far_foot", "far_thigh"]:
+		parts[part_name].modulate = tint * Color(0.72, 0.72, 0.72, 1.0)
 
-func _update_action_parts(state: String, body_position: Vector2, body_rotation: float) -> void:
-	var active = state in ["light", "heavy", "parry", "special", "execute"]
-	parts["body"].visible = not active
-	for part_name in ["torso", "head", "arm_upper", "arm_lower", "sword_near", "sword_far"]:
-		parts[part_name].visible = active
-	if not active:
-		return
-	var upper_angle = 0.0
-	var lower_angle = 0.0
-	var weapon_angle = 0.0
-	match state:
-		"light":
-			var progress = clampf(fighter.state_time / 0.34, 0.0, 1.0)
-			upper_angle = -1.25 * sin(progress * PI)
-			lower_angle = -0.75 * sin(progress * PI)
-			weapon_angle = -0.45 * sin(progress * PI)
-		"heavy":
-			var progress = clampf(fighter.state_time / 0.62, 0.0, 1.0)
-			upper_angle = -1.85 * sin(progress * PI)
-			lower_angle = -1.0 * sin(progress * PI)
-			weapon_angle = -0.75 * sin(progress * PI)
-		"parry":
-			upper_angle = -0.75
-			lower_angle = -1.1
-			weapon_angle = 0.35
-		"special":
-			upper_angle = sin(fighter.state_time * 12.0) * 1.2
-			lower_angle = cos(fighter.state_time * 12.0) * 0.8
-			weapon_angle = fighter.state_time * 12.0
-		"execute":
-			var progress = clampf(fighter.state_time / 0.85, 0.0, 1.0)
-			upper_angle = -1.5 * sin(progress * PI)
-			lower_angle = -0.9 * sin(progress * PI)
-			weapon_angle = -0.65 * sin(progress * PI)
-	parts["torso"].position = body_position
-	parts["torso"].rotation = body_rotation
-	var head_position = body_position + (action_joints["head"] - origin).rotated(body_rotation)
-	parts["head"].position = head_position
-	parts["head"].rotation = body_rotation * 0.75
-	var shoulder_position = body_position + (action_joints["shoulder"] - origin).rotated(body_rotation)
-	parts["arm_upper"].position = shoulder_position
-	parts["arm_upper"].rotation = body_rotation + upper_angle
-	var elbow_position = shoulder_position + (action_joints["elbow"] - action_joints["shoulder"]).rotated(body_rotation + upper_angle)
-	parts["arm_lower"].position = elbow_position
-	parts["arm_lower"].rotation = body_rotation + upper_angle + lower_angle
-	var grip_position = elbow_position + (action_joints["grip"] - action_joints["elbow"]).rotated(body_rotation + upper_angle + lower_angle)
-	parts["sword_near"].position = grip_position
-	parts["sword_near"].rotation = body_rotation + upper_angle + lower_angle + weapon_angle
-	parts["sword_far"].position = body_position + (action_joints["far_grip"] - origin).rotated(body_rotation)
-	parts["sword_far"].rotation = body_rotation
+func _update_plant(prefix: String, phase: float, speed: float, delta: float) -> void:
+	var phase01 = fposmod(phase / TAU, 1.0)
+	var previous = previous_phase[prefix]
+	if phase01 < 0.62:
+		if previous >= 0.62:
+			plant_shift[prefix] = 0.0
+		else:
+			plant_shift[prefix] -= speed * delta
+	else:
+		if previous < 0.62:
+			swing_shift[prefix] = plant_shift[prefix]
+		var progress = (phase01 - 0.62) / 0.38
+		plant_shift[prefix] = lerpf(swing_shift[prefix], 0.0, _smooth(progress))
+	previous_phase[prefix] = phase01
 
 func _pose(leg: Dictionary, phase: float, blend: float) -> Dictionary:
-	var walk_t = 0.36 * sin(phase)
-	var knee_bend = 0.06 + 0.75 * pow(maxf(0.0, cos(phase)), 2.0)
-	var walk_s = walk_t - knee_bend
+	var gait = _gait(phase)
 	var rest_t = _ang(leg["hip"], leg["knee"])
 	var rest_s = _ang(leg["knee"], leg["ankle"])
-	return _pose_from_angles(leg, lerpf(rest_t, walk_t, blend), lerpf(rest_s, walk_s, blend))
+	var pose = _pose_from_angles(leg, lerpf(rest_t, gait["t"], blend), lerpf(rest_s, gait["s"], blend))
+	pose["foot_roll"] = gait["foot_roll"] * blend
+	return pose
+
+func _gait(phase: float) -> Dictionary:
+	var phase01 = fposmod(phase / TAU, 1.0)
+	if phase01 < 0.62:
+		var progress = phase01 / 0.62
+		var t = lerpf(0.38, -0.32, progress)
+		return {
+			"t": t,
+			"s": t - lerpf(0.08, 0.18, progress),
+			"foot_roll": lerpf(0.22, -0.32, progress),
+		}
+	var progress = (phase01 - 0.62) / 0.38
+	var eased = _smooth(progress)
+	var t = lerpf(-0.32, 0.38, eased)
+	return {
+		"t": t,
+		"s": t - sin(progress * PI) * 0.85,
+		"foot_roll": lerpf(-0.32, 0.22, eased) + sin(progress * PI) * 0.18,
+	}
 
 func _pose_from_angles(leg: Dictionary, t: float, s: float) -> Dictionary:
 	var l1 = leg["hip"].distance_to(leg["knee"])
@@ -188,14 +188,86 @@ func _pose_from_angles(leg: Dictionary, t: float, s: float) -> Dictionary:
 		"s": s,
 		"knee": Vector2(sin(t) * l1, cos(t) * l1),
 		"drop": cos(t) * l1 + cos(s) * l2 + leg["sole"],
+		"foot_roll": 0.0,
 	}
 
 func _set_leg(prefix: String, leg: Dictionary, pose: Dictionary, hip: Vector2) -> void:
 	var knee = hip + pose["knee"]
+	var shin_rotation = -(pose["s"] - _ang(leg["knee"], leg["ankle"]))
+	var ankle = knee + (leg["ankle"] - leg["knee"]).rotated(shin_rotation)
 	parts[prefix + "_shin"].position = knee
-	parts[prefix + "_shin"].rotation = -(pose["s"] - _ang(leg["knee"], leg["ankle"]))
+	parts[prefix + "_shin"].rotation = shin_rotation
+	parts[prefix + "_foot"].position = ankle
+	parts[prefix + "_foot"].rotation = shin_rotation + pose["foot_roll"]
 	parts[prefix + "_thigh"].position = hip
 	parts[prefix + "_thigh"].rotation = -(pose["t"] - _ang(leg["hip"], leg["knee"]))
+
+func _update_action_parts(state: String, body_position: Vector2, body_rotation: float) -> void:
+	var active = state in ["light", "heavy", "parry", "special", "execute"]
+	parts["body"].visible = not active
+	for part_name in ["torso", "head", "arm_upper", "arm_lower", "sword_near", "sword_far"]:
+		parts[part_name].visible = active
+	if not active:
+		return
+	var angles = _attack_angles(state)
+	var upper_angle = angles[0]
+	var lower_angle = angles[1]
+	var weapon_angle = angles[2]
+	var torso_position = body_position + Vector2(-upper_angle * 18.0, 0)
+	var torso_rotation = body_rotation - upper_angle * 0.08
+	parts["torso"].position = torso_position
+	parts["torso"].rotation = torso_rotation
+	var head_position = torso_position + (action_joints["head"] - origin).rotated(torso_rotation)
+	parts["head"].position = head_position
+	parts["head"].rotation = body_rotation * 0.55 - upper_angle * 0.12 + sin(time * 2.5) * 0.025
+	var shoulder_position = torso_position + (action_joints["shoulder"] - origin).rotated(torso_rotation)
+	parts["arm_upper"].position = shoulder_position
+	parts["arm_upper"].rotation = torso_rotation + upper_angle
+	var elbow_position = shoulder_position + (action_joints["elbow"] - action_joints["shoulder"]).rotated(torso_rotation + upper_angle)
+	parts["arm_lower"].position = elbow_position
+	parts["arm_lower"].rotation = torso_rotation + upper_angle + lower_angle
+	var grip_position = elbow_position + (action_joints["grip"] - action_joints["elbow"]).rotated(torso_rotation + upper_angle + lower_angle)
+	parts["sword_near"].position = grip_position
+	parts["sword_near"].rotation = torso_rotation + upper_angle + lower_angle + weapon_angle
+	parts["sword_far"].position = torso_position + (action_joints["far_grip"] - origin).rotated(torso_rotation)
+	parts["sword_far"].rotation = torso_rotation - upper_angle * 0.12
+
+func _attack_angles(state: String) -> Array:
+	match state:
+		"light":
+			return _keyframe(fighter.state_time / 0.34, 0.28, 0.52, 0.55, -1.45, 0.25, -0.65, 0.2, -0.55)
+		"heavy":
+			return _keyframe(fighter.state_time / 0.62, 0.38, 0.60, 0.95, -1.75, 0.5, -0.85, 0.4, -0.85)
+		"parry":
+			return [-0.9, -1.3, 0.55]
+		"special":
+			return [sin(fighter.state_time * 12.0) * 1.2, cos(fighter.state_time * 12.0) * 0.8, fighter.state_time * 12.0]
+		"execute":
+			return _keyframe(fighter.state_time / 0.85, 0.32, 0.55, 0.8, -1.55, 0.45, -0.8, 0.35, -0.7)
+	return [0.0, 0.0, 0.0]
+
+func _keyframe(progress: float, windup: float, strike: float, back_upper: float, hit_upper: float, back_lower: float, hit_lower: float, back_weapon: float, hit_weapon: float) -> Array:
+	var p = clampf(progress, 0.0, 1.0)
+	if p < windup:
+		var eased = _smooth(p / windup)
+		return [back_upper * eased, back_lower * eased, back_weapon * eased]
+	if p < strike:
+		var eased = _smooth((p - windup) / (strike - windup))
+		return [lerpf(back_upper, hit_upper, eased), lerpf(back_lower, hit_lower, eased), lerpf(back_weapon, hit_weapon, eased)]
+	var eased = _smooth((p - strike) / (1.0 - strike))
+	return [lerpf(hit_upper, 0.0, eased), lerpf(hit_lower, 0.0, eased), lerpf(hit_weapon, 0.0, eased)]
+
+func _attack_roll(progress: float, windup: float, strike: float, back_roll: float, hit_roll: float) -> float:
+	var p = clampf(progress, 0.0, 1.0)
+	if p < windup:
+		return back_roll * _smooth(p / windup)
+	if p < strike:
+		return lerpf(back_roll, hit_roll, _smooth((p - windup) / (strike - windup)))
+	return lerpf(hit_roll, 0.0, _smooth((p - strike) / (1.0 - strike)))
+
+func _smooth(value: float) -> float:
+	var t = clampf(value, 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
 
 func _leg_data(data: Dictionary) -> Dictionary:
 	return {

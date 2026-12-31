@@ -157,14 +157,17 @@ func _test_puppet() -> void:
 	_remove_enemies()
 	_check(game.player.puppet is PaintedPuppet, "Valeria uses painted puppet renderer")
 	var puppet = game.player.puppet
-	_check(puppet.parts.size() == 11, "puppet loads body leg and action parts")
+	_check(puppet.parts.size() == 13, "puppet loads body foot leg and action parts")
 	_check(puppet.parts["body"].visible and not puppet.parts["torso"].visible, "idle uses assembled painted body")
 	var thigh = puppet.parts["near_thigh"]
+	var foot = puppet.parts["near_foot"]
 	var old_position = thigh.position
 	var old_rotation = thigh.rotation
+	var old_foot_rotation = foot.rotation
 	Input.action_press("move_right")
 	await _frames(20)
 	_check(thigh.position.distance_to(old_position) > 0.01 or absf(thigh.rotation - old_rotation) > 0.01, "walk articulates painted leg joints")
+	_check(absf(foot.rotation - old_foot_rotation) > 0.01, "walk rolls the painted foot")
 	Input.action_release("move_right")
 	var arm = puppet.parts["arm_upper"]
 	var old_arm_rotation = arm.rotation
