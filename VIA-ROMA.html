@@ -72,38 +72,84 @@ type Stage = {
   id: string; name: string; sub: string; story: string;
   sky: [string, string]; ground: string; deco: "arena" | "city" | "forest" | "fort" | "snow";
   waves: { kind: Kind; count: number }[][];
+  camp: number;
+  props: { x: number; d: number; kind: "crate" | "barrel" | "urn" }[];
 };
+
+const CAMPAIGNS = ["I · THE RED SANDS", "II · THE NORTHERN ROAD", "III · THE FROZEN KINGDOMS"];
 
 const STAGES: Stage[] = [
   {
-    id: "arena", name: "I · THE RED SANDS", sub: "Ludus Magnus, Rome", story:
+    id: "arena", name: "I · THE RED SANDS", sub: "Ludus Magnus, Rome", camp: 0,
+    story:
       "Condemned to the arena for striking a magistrate, you fight for your life before the roaring crowd. Survive, and Rome will remember your name.",
     sky: ["#3a1c14", "#7a3020"], ground: "#b4885a", deco: "arena",
     waves: [[{ kind: "bandit", count: 2 }], [{ kind: "bandit", count: 3 }], [{ kind: "bandit", count: 2 }, { kind: "guard", count: 1 }]],
+    props: [{ x: 520, d: 0.25, kind: "crate" }, { x: 640, d: 0.75, kind: "barrel" }, { x: 1500, d: 0.4, kind: "urn" }, { x: 1620, d: 0.8, kind: "crate" }, { x: 2200, d: 0.3, kind: "barrel" }],
   },
   {
-    id: "subura", name: "II · THE SUBURRA", sub: "Streets of Rome", story:
+    id: "subura", name: "II · THE SUBURRA", sub: "Streets of Rome", camp: 0,
+    story:
       "His hunters chased you out of the arena once — now they have cornered you in the alleys of the Suburra, where you once hid as a fugitive. The narrow streets will run red.",
     sky: ["#1a1420", "#4a2a3a"], ground: "#5a4a44", deco: "city",
     waves: [[{ kind: "bandit", count: 3 }], [{ kind: "guard", count: 2 }], [{ kind: "bandit", count: 2 }, { kind: "brute", count: 1 }]],
+    props: [{ x: 560, d: 0.7, kind: "urn" }, { x: 680, d: 0.2, kind: "crate" }, { x: 1440, d: 0.5, kind: "barrel" }, { x: 1560, d: 0.85, kind: "urn" }, { x: 2240, d: 0.35, kind: "crate" }],
   },
   {
-    id: "forest", name: "III · THE GALLIC FOREST", sub: "Transalpina", story:
+    id: "villa", name: "III · THE VILLA OF ASH", sub: "A magistrate's estate", camp: 0,
+    story:
+      "The magistrate who sold your legion lives behind marble walls and painted gardens. Tonight his house burns, and his guards learn what the arena already taught you.",
+    sky: ["#241018", "#5a2430"], ground: "#6a4a3e", deco: "city",
+    waves: [[{ kind: "guard", count: 2 }], [{ kind: "bandit", count: 2 }, { kind: "guard", count: 1 }], [{ kind: "brute", count: 1 }, { kind: "guard", count: 2 }]],
+    props: [{ x: 540, d: 0.3, kind: "urn" }, { x: 660, d: 0.7, kind: "urn" }, { x: 1480, d: 0.25, kind: "crate" }, { x: 2180, d: 0.6, kind: "barrel" }, { x: 2280, d: 0.2, kind: "crate" }],
+  },
+  {
+    id: "forest", name: "IV · THE GALLIC FOREST", sub: "Transalpina", camp: 1,
+    story:
       "You crossed the Alps as a nameless vagrant, but the bounty men followed. In the Gallic forest the road itself turns against you: ambushers among the oaks, paid in Roman silver.",
     sky: ["#16241a", "#2a4a34"], ground: "#3a4a2e", deco: "forest",
     waves: [[{ kind: "bandit", count: 4 }], [{ kind: "brute", count: 1 }, { kind: "bandit", count: 2 }], [{ kind: "guard", count: 3 }]],
+    props: [{ x: 580, d: 0.4, kind: "barrel" }, { x: 700, d: 0.8, kind: "crate" }, { x: 1520, d: 0.3, kind: "barrel" }, { x: 2260, d: 0.7, kind: "crate" }],
   },
   {
-    id: "fort", name: "IV · THE RHINE FORT", sub: "Frontier of the Empire", story:
+    id: "pass", name: "V · THE ALPINE PASS", sub: "The mountain road", camp: 1,
+    story:
+      "The pass is narrow, the night is black, and the rocks above the road are moving. There is no room to surround you here — only room to hold your ground.",
+    sky: ["#101a24", "#2a3a4a"], ground: "#4a4a44", deco: "forest",
+    waves: [[{ kind: "bandit", count: 3 }, { kind: "guard", count: 1 }], [{ kind: "brute", count: 2 }], [{ kind: "brute", count: 1 }, { kind: "bandit", count: 3 }]],
+    props: [{ x: 600, d: 0.6, kind: "crate" }, { x: 1500, d: 0.2, kind: "barrel" }, { x: 2200, d: 0.8, kind: "crate" }, { x: 2300, d: 0.4, kind: "barrel" }],
+  },
+  {
+    id: "fort", name: "VI · THE RHINE FORT", sub: "Frontier of the Empire", camp: 1,
+    story:
       "At the Rhine you find your old legion's fort in enemy hands: deserters — men who fled as you did, but sold their honour to the tribes. You never abandoned the Eagle. Tonight, neither will they.",
     sky: ["#20182a", "#3a3450"], ground: "#4a444a", deco: "fort",
     waves: [[{ kind: "guard", count: 2 }, { kind: "bandit", count: 2 }], [{ kind: "brute", count: 2 }], [{ kind: "brute", count: 1 }, { kind: "guard", count: 2 }]],
+    props: [{ x: 560, d: 0.25, kind: "crate" }, { x: 680, d: 0.75, kind: "barrel" }, { x: 1460, d: 0.5, kind: "crate" }, { x: 1580, d: 0.2, kind: "barrel" }, { x: 2240, d: 0.65, kind: "crate" }],
   },
   {
-    id: "boss", name: "V · THE WARLORD", sub: "Vulturix, the Carrion King", story:
+    id: "village", name: "VII · THE ASHEN VILLAGE", sub: "The frozen north", camp: 2,
+    story:
+      "The villages of the north stand empty, their hearths cold and their doors open. The tribes took everything of value — and left the warlord's mark on every wall.",
+    sky: ["#141c28", "#2e3e52"], ground: "#c8d4e0", deco: "snow",
+    waves: [[{ kind: "bandit", count: 4 }], [{ kind: "guard", count: 2 }, { kind: "brute", count: 1 }], [{ kind: "brute", count: 2 }, { kind: "bandit", count: 2 }]],
+    props: [{ x: 540, d: 0.7, kind: "barrel" }, { x: 660, d: 0.3, kind: "crate" }, { x: 1500, d: 0.6, kind: "urn" }, { x: 2220, d: 0.25, kind: "barrel" }, { x: 2320, d: 0.75, kind: "crate" }],
+  },
+  {
+    id: "snowfield", name: "VIII · THE FROZEN FIELD", sub: "Armies beneath the snow", camp: 2,
+    story:
+      "Two armies broke against each other on this field, and neither was allowed to leave. Their survivors still wander the snow, and they will not let you pass unblooded.",
+    sky: ["#0e1622", "#28384e"], ground: "#d4deea", deco: "snow",
+    waves: [[{ kind: "guard", count: 3 }], [{ kind: "brute", count: 1 }, { kind: "guard", count: 2 }], [{ kind: "brute", count: 2 }, { kind: "bandit", count: 3 }]],
+    props: [{ x: 580, d: 0.35, kind: "crate" }, { x: 1480, d: 0.75, kind: "barrel" }, { x: 2260, d: 0.45, kind: "crate" }],
+  },
+  {
+    id: "boss", name: "IX · THE WARLORD", sub: "Vulturix, the Carrion King", camp: 2,
+    story:
       "Before the gate stands the giant who led the raid, wielding an axe two men could barely lift. No wall behind you. No legion before you. Only steel.",
     sky: ["#101826", "#2a3448"], ground: "#c8d4e0", deco: "snow",
     waves: [[{ kind: "boss", count: 1 }]],
+    props: [{ x: 520, d: 0.3, kind: "barrel" }, { x: 640, d: 0.7, kind: "crate" }],
   },
 ];
 
@@ -111,18 +157,26 @@ const STAGES: Stage[] = [
 
 const LEVEL_EDGES: Record<string, string[]> = {
   arena: ["subura", "forest"],
-  subura: ["fort"],
-  forest: ["fort"],
-  fort: ["boss"],
+  subura: ["villa"],
+  villa: ["pass"],
+  forest: ["pass"],
+  pass: ["fort"],
+  fort: ["village", "snowfield"],
+  village: ["boss"],
+  snowfield: ["boss"],
   boss: [],
 };
 
 const NODE_POS: Record<string, [number, number]> = {
-  arena: [140, 250],
-  subura: [410, 110],
-  forest: [410, 390],
-  fort: [680, 250],
-  boss: [890, 250],
+  arena: [70, 250],
+  subura: [230, 120],
+  villa: [230, 390],
+  forest: [400, 120],
+  pass: [560, 250],
+  fort: [710, 250],
+  village: [830, 120],
+  snowfield: [830, 390],
+  boss: [930, 250],
 };
 
 const stageById = (id: string): Stage => {
@@ -140,11 +194,21 @@ const ATTACK_CD = 1.2;
 const HIT_STUN = 0.35;
 const LANE_REACH = 40; // depth tolerance in px
 
+type Diff = "story" | "warrior" | "barbarian";
+
+const DIFF: Record<Diff, { label: string; desc: string; enemyHp: number; enemyDmg: number; enemySpd: number; atkCd: number; maxAttackers: number; lives: number }> = {
+  story: { label: "STORY", desc: "For those who came for the tale. Foes hit softly, fall fast, and attack one at a time. 3 lives.", enemyHp: 0.75, enemyDmg: 0.55, enemySpd: 0.85, atkCd: 1.5, maxAttackers: 1, lives: 3 },
+  warrior: { label: "WARRIOR", desc: "The intended balance of steel and blood. 2 lives.", enemyHp: 1, enemyDmg: 1, enemySpd: 1, atkCd: 1, maxAttackers: 2, lives: 2 },
+  barbarian: { label: "BARBARIAN", desc: "No mercy. Tougher, faster, deadlier foes who gang up on you. 1 life.", enemyHp: 1.3, enemyDmg: 1.6, enemySpd: 1.15, atkCd: 0.72, maxAttackers: 3, lives: 1 },
+};
+
+type Prop = { x: number; d: number; kind: "crate" | "barrel" | "urn"; hp: number; maxHp: number; broken: boolean };
+
 type GS = {
-  status: "title" | "select" | "intro" | "story" | "map" | "play" | "stageClear" | "over" | "win";
+  status: "title" | "difficulty" | "select" | "intro" | "campIntro" | "story" | "map" | "play" | "stageClear" | "over" | "win";
   stage: number; wave: number;
   px: number; pfacing: number; php: number;
-  pState: "idle" | "light" | "heavy" | "parry" | "dash" | "hurt";
+  pState: "idle" | "light" | "heavy" | "kick" | "execute" | "special" | "parry" | "dash" | "hurt";
   pT: number; phase: number;
   fury: number; furyActive: number; furyMeter: number;
   dashCd: number; invuln: number; flash: number; parryWindow: number;
@@ -159,15 +223,21 @@ type GS = {
   cleared: string[];
   pvx: number; pvy: number; pAir: number;
   combo: number; comboT: number;
-  jumpBuf: number; squash: number; eHeld: boolean;
+  jumpBuf: number; squash: number; jumpHeld: boolean;
   weapon: { kind: string; dur: number } | null;
   items: { kind: string; x: number; d: number }[];
   shake: number; banner: number; bannerText: string;
   bossIntro: number; hitStop: number; hitDone?: boolean;
+  executeTarget?: Enemy | null;
+  difficulty: Diff;
+  props: Prop[];
+  seenCamps: number[];
 };
 
 const newGame = (stage = 0): GS => ({
   status: "story", stage, wave: 0,
+  difficulty: "warrior",
+  props: (STAGES[stage]?.props ?? []).map((p) => ({ ...p, hp: 24, maxHp: 24, broken: false })),
   px: 200, pfacing: 1, php: 100,
   pState: "idle", pT: 0, phase: 0,
   fury: 0, furyActive: 0, furyMeter: 0,
@@ -178,19 +248,21 @@ const newGame = (stage = 0): GS => ({
   char: "player", lives: 2, score: 0, cleared: [],
   pvx: 0, pvy: 0, pAir: 0,
   combo: 0, comboT: 0,
-  jumpBuf: 0, squash: 0, eHeld: false,
+  jumpBuf: 0, squash: 0, jumpHeld: false,
   weapon: null, items: [],
   shake: 0, banner: 0, bannerText: "", bossIntro: 0, hitStop: 0,
+  executeTarget: null, seenCamps: [],
 });
 
 /* ---------------- pure helpers ---------------- */
 
-const spawnEnemy = (kind: Kind, camera = 0): Enemy => {
+const spawnEnemy = (kind: Kind, camera = 0, diff: Diff = "warrior"): Enemy => {
   const d = ENEMY_DEF[kind];
+  const hpMul = DIFF[diff]?.enemyHp ?? 1;
   const left = Math.random() < 0.5;
   return {
     kind, x: left ? camera - 50 : camera + W + 50, d: 0.15 + Math.random() * 0.7,
-    hp: d.hp, maxHp: d.hp,
+    hp: Math.round(d.hp * hpMul), maxHp: Math.round(d.hp * hpMul),
     side: Math.random() < 0.5 ? 1 : -1, retreat: 0,
     speedMul: 0.85 + Math.random() * 0.3,
     beingHit: 0, vx: 0, attackT: Math.random() * 0.8,
@@ -398,6 +470,24 @@ const INTRO_SLIDES: { img: string; title: string; text: string }[] = [
   },
 ];
 
+const CAMP_INTROS: { img: string; title: string; text: string }[][] = [
+  [{
+    img: "escape",
+    title: "CAMPAIGN I · THE RED SANDS",
+    text: "Rome has already judged you once. From the arena sands to the magistrate's burning villa, every step of this campaign is an argument won with a blade. Survive the Red Sands, and the road north opens.",
+  }],
+  [{
+    img: "road",
+    title: "CAMPAIGN II · THE NORTHERN ROAD",
+    text: "Beyond the Alps there are no magistrates left to bribe and no crowds left to please. Only the forest, the mountain pass, and the fort where your old legion's eagle hangs in enemy hands.",
+  }],
+  [{
+    img: "frontier",
+    title: "CAMPAIGN III · THE FROZEN KINGDOMS",
+    text: "The snow keeps what it kills. Cross the ashen villages and the frozen field, and at the end of the white road the Carrion King waits with an axe two men could barely lift.",
+  }],
+];
+
 /* ---------------- drawing ---------------- */
 
 const drawBackground = (ctx: CanvasRenderingContext2D, st: Stage, time: number, camera = 0) => {
@@ -517,6 +607,16 @@ const drawSprite = (
     if (prog < 0.35) { const q = prog / 0.35; armF = 0.3 - q * 2.0; elbF = 0.5 + q * 1.5; torso = 0.1 - q * 0.25; thigh2 = -0.06 - q * 0.25; }
     else if (prog < 0.7) { const q = (prog - 0.35) / 0.35; const e = 1 - (1 - q) * (1 - q); armF = -1.7 + e * 3.5; elbF = 2.0 - e * 1.8; torso = -0.15 + e * 0.5; thigh1 = 0.06 + e * 0.5; }
     else { const q = (prog - 0.7) / 0.3; armF = 1.8 - q * 1.5; elbF = 0.2 + q * 0.3; torso = 0.35 - q * 0.25; thigh1 = 0.56 - q * 0.5; }
+  }
+  if (st === "kick") {
+    if (prog < 0.3) { const q = prog / 0.3; thigh1 = 0.06 + q * 1.5; knee1 = 0.1 + q * 0.9; torso = 0.1 - q * 0.35; armF = 0.35 + q * 0.5; armB = 0.15 + q * 0.6; }
+    else if (prog < 0.65) { const q = (prog - 0.3) / 0.35; thigh1 = 1.56 - q * 0.3; knee1 = 1.0 - q * 0.85; torso = -0.25 + q * 0.2; }
+    else { const q = (prog - 0.65) / 0.35; thigh1 = 1.26 * (1 - q) + 0.06 * q; knee1 = 0.15 + q * 0.05; torso = -0.05 + q * 0.15; }
+  }
+  if (st === "execute") {
+    if (prog < 0.45) { const q = prog / 0.45; armF = 0.3 - q * 2.2; elbF = 0.5 + q * 1.6; torso = 0.1 - q * 0.3; }
+    else if (prog < 0.7) { const q = (prog - 0.45) / 0.25; armF = -1.9 + q * 3.4; elbF = 2.1 - q * 1.9; torso = -0.2 + q * 0.55; }
+    else { const q = (prog - 0.7) / 0.3; armF = 1.5 - q * 1.2; torso = 0.35 - q * 0.25; }
   }
   if (st === "windup") { armF = -1.35; elbF = 1.8; torso = -0.1; }
   if (st === "recover") { armF = 0.3 + prog * 1.1; elbF = 0.4; torso = 0.1 + prog * 0.2; }
@@ -870,6 +970,97 @@ const drawHpBar = (ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.fillRect(x, y, w * Math.max(0, frac), h);
 };
 
+let AC: AudioContext | null = null;
+let audioOn = true;
+let musicTimer: number | null = null;
+let musicStep = 0;
+
+const ensureAudio = () => {
+  if (!AC) {
+    const Ctor = window.AudioContext ?? (window as any).webkitAudioContext;
+    if (!Ctor) return null;
+    AC = new Ctor();
+  }
+  if (AC.state === "suspended") void AC.resume();
+  return AC;
+};
+
+const tone = (freq: number, dur: number, type: OscillatorType, vol: number, slideTo?: number, delay = 0) => {
+  const ac = ensureAudio();
+  if (!ac || !audioOn) return;
+  const t0 = ac.currentTime + delay;
+  const o = ac.createOscillator();
+  const gn = ac.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
+  gn.gain.setValueAtTime(0.0001, t0);
+  gn.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+  gn.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(gn); gn.connect(ac.destination);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+};
+
+const noise = (dur: number, vol: number, filterFreq: number, delay = 0) => {
+  const ac = ensureAudio();
+  if (!ac || !audioOn) return;
+  const t0 = ac.currentTime + delay;
+  const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+  const buf = ac.createBuffer(1, len, ac.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = ac.createBufferSource();
+  src.buffer = buf;
+  const f = ac.createBiquadFilter();
+  f.type = "lowpass"; f.frequency.value = filterFreq;
+  const gn = ac.createGain(); gn.gain.value = vol;
+  src.connect(f); f.connect(gn); gn.connect(ac.destination);
+  src.start(t0);
+};
+
+const sfx = (name: string) => {
+  if (!audioOn) return;
+  switch (name) {
+    case "light": noise(0.09, 0.10, 2400); tone(320, 0.08, "triangle", 0.05, 140); break;
+    case "heavy": noise(0.16, 0.16, 1600); tone(180, 0.16, "sawtooth", 0.07, 60); break;
+    case "kick": noise(0.1, 0.14, 1200); tone(120, 0.12, "square", 0.06, 50); break;
+    case "hit": noise(0.12, 0.22, 900); tone(90, 0.12, "square", 0.09, 40); break;
+    case "parry": tone(1320, 0.18, "sine", 0.12, 880); tone(1760, 0.22, "sine", 0.08, 1320, 0.02); break;
+    case "execute": noise(0.3, 0.3, 700); tone(70, 0.35, "sawtooth", 0.14, 30); tone(200, 0.2, "square", 0.08, 50, 0.05); break;
+    case "fury": tone(110, 0.5, "sawtooth", 0.1, 440); tone(220, 0.5, "square", 0.05, 880, 0.05); break;
+    case "jump": tone(240, 0.12, "triangle", 0.05, 480); break;
+    case "dash": noise(0.12, 0.08, 3000); break;
+    case "pickup": tone(660, 0.09, "square", 0.06); tone(990, 0.12, "square", 0.06, undefined, 0.07); break;
+    case "break": noise(0.18, 0.2, 1800); tone(150, 0.1, "triangle", 0.06, 80); break;
+    case "death": tone(160, 0.25, "sawtooth", 0.08, 50); noise(0.2, 0.12, 800); break;
+    case "hurt": tone(140, 0.18, "square", 0.1, 70); break;
+    case "select": tone(520, 0.07, "square", 0.05); break;
+    case "clear": [392, 494, 587, 784].forEach((f, i) => tone(f, 0.22, "triangle", 0.08, undefined, i * 0.12)); break;
+    case "over": [330, 277, 220, 165].forEach((f, i) => tone(f, 0.3, "sawtooth", 0.07, undefined, i * 0.18)); break;
+  }
+};
+
+const BASS = [55, 55, 65.4, 55, 49, 49, 58.3, 49];
+const LEAD = [220, 261.6, 329.6, 261.6, 196, 233.1, 293.7, 233.1];
+
+const startMusic = () => {
+  if (musicTimer !== null) return;
+  ensureAudio();
+  musicTimer = window.setInterval(() => {
+    if (!audioOn || !AC) return;
+    const i = musicStep % 8;
+    tone(BASS[i], 0.32, "triangle", 0.05);
+    if (musicStep % 2 === 0) tone(LEAD[i], 0.18, "square", 0.022);
+    if (musicStep % 4 === 0) noise(0.05, 0.05, 500);
+    musicStep++;
+  }, 190);
+};
+
+const setAudioOn = (on: boolean) => {
+  audioOn = on;
+  if (on) { ensureAudio(); startMusic(); }
+};
+
 /* ---------------- the game component ---------------- */
 
 function FighterBust({ charKey, size = 112 }: { charKey: string; size?: number }) {
@@ -897,18 +1088,22 @@ function FighterBust({ charKey, size = 112 }: { charKey: string; size?: number }
 
 export default function ViaRomaBrawler() {
   const gRef = useRef<GS>(newGame());
-  const [ui, setUi] = useState({ status: "title" as GS["status"], stage: 0, wave: 0, story: STAGES[0].story, name: STAGES[0].name, sub: STAGES[0].sub });
+  const [ui, setUi] = useState({ status: "title" as GS["status"], stage: 0, wave: 0, story: STAGES[0].story, name: STAGES[0].name, sub: STAGES[0].sub, camp: 0 });
   const [introSlide, setIntroSlide] = useState(0);
+  const [muted, setMuted] = useState(false);
   const keys = useRef<Record<string, boolean>>({});
+  const toggleMute = () => { setAudioOn(!audioOn); setMuted(!audioOn); };
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const reqRef = useRef<number>(0);
 
   // UI sync
-  const sync = (g: GS) => setUi({ status: g.status, stage: g.stage, wave: g.wave, story: STAGES[g.stage].story, name: STAGES[g.stage].name, sub: STAGES[g.stage].sub });
+  const sync = (g: GS) => setUi({ status: g.status, stage: g.stage, wave: g.wave, story: STAGES[g.stage].story, name: STAGES[g.stage].name, sub: STAGES[g.stage].sub, camp: STAGES[g.stage].camp });
 
   useEffect(() => {
     const kd = (e: KeyboardEvent) => {
       keys.current[e.key.toLowerCase()] = true;
+      startMusic();
+      if (e.key.toLowerCase() === "m") toggleMute();
       if ([" ", "arrowleft", "arrowright", "arrowup", "arrowdown"].includes(e.key.toLowerCase())) e.preventDefault();
     };
     const ku = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = false; };
@@ -936,7 +1131,25 @@ export default function ViaRomaBrawler() {
       last = now;
       time += dt;
       const g = gRef.current;
-      const k = keys.current;
+      const pk: Record<string, boolean> = {};
+      const gp = navigator.getGamepads ? navigator.getGamepads()[0] : null;
+      if (gp) {
+        const ax = gp.axes[0] ?? 0, ay = gp.axes[1] ?? 0;
+        if (ax < -0.35) pk["a"] = true;
+        if (ax > 0.35) pk["d"] = true;
+        if (ay < -0.35) pk["w"] = true;
+        if (ay > 0.35) pk["s"] = true;
+        const b = (i: number) => !!gp.buttons[i]?.pressed;
+        if (b(2)) pk["j"] = true;
+        if (b(3)) pk["k"] = true;
+        if (b(1)) pk["l"] = true;
+        if (b(0)) pk[" "] = true;
+        if (b(4)) pk["shift"] = true;
+        if (b(5)) pk["e"] = true;
+        if (b(6)) pk["i"] = true;
+        if (b(7)) pk["u"] = true;
+      }
+      const k = Object.assign({}, keys.current, pk);
       const stg = STAGES[g.stage];
 
       if (g.status === "play") update(g, k, dt);
@@ -953,6 +1166,7 @@ export default function ViaRomaBrawler() {
     /* ---------- update ---------- */
     const update = (g: GS, k: Record<string, boolean>, dt: number) => {
       const stg = STAGES[g.stage];
+      const DD = DIFF[g.difficulty] ?? DIFF.warrior;
       if (g.hitStop > 0) { g.hitStop -= dt; }
       const live = g.hitStop > 0 ? 0 : dt;
 
@@ -973,30 +1187,33 @@ export default function ViaRomaBrawler() {
             g.weapon = { kind: it.kind, dur: it.kind === "club" ? 12 : 18 };
             g.items.splice(g.items.indexOf(it), 1);
             g.bannerText = g.weapon.kind.toUpperCase() + " PICKED UP"; g.banner = 1;
+            sfx("pickup");
             break;
           }
         }
       }
 
       // jump: buffered input + variable height (platformer-grade feel)
-      const eNow = !!k["e"];
-      if (eNow && !g.eHeld) g.jumpBuf = 0.13;
-      g.eHeld = eNow;
+      const eNow = !!k[" "];
+      if (eNow && !g.jumpHeld) g.jumpBuf = 0.13;
+      g.jumpHeld = eNow;
       if (g.jumpBuf > 0) g.jumpBuf -= live;
       // special attack: Attack + Jump together, costs fury (C&D signature move)
-      if (live > 0 && k["j"] && k["e"] && g.pState === "idle" && g.furyMeter >= 25) {
+      if (live > 0 && k["j"] && k[" "] && g.pState === "idle" && g.furyMeter >= 25) {
         g.pState = "special";
         g.pT = 0;
         g.furyMeter -= 25;
         g.invuln = 0.45;
         g.jumpBuf = 0;
         g.hitDone = false;
+        sfx("heavy");
       }
       if (live > 0 && g.jumpBuf > 0 && g.pAir === 0 && (g.pState === "idle" || g.pState === "dash") && !k["j"]) {
         g.pvy = JUMP_FORCE;
         g.pAir = 0.01;
         g.jumpBuf = 0;
         g.squash = -0.6; // takeoff stretch
+        sfx("jump");
       }
       if (live > 0 && (g.pAir > 0 || g.pvy !== 0)) {
         let grav = GRAVITY;
@@ -1011,24 +1228,38 @@ export default function ViaRomaBrawler() {
       if (live > 0 && g.pAir > 0 && (g.pState === "light" || g.pState === "heavy" || g.pState === "hurt" || g.pState === "parry")) {
         g.px = Math.max(g.camera + 40, Math.min(STAGE_LEN - 40, g.px + g.pvx * live));
       }
-      const attackTail = (g.pState === "light" && g.pT > 0.26 * 0.55) || (g.pState === "heavy" && g.pT > 0.46 * 0.55);
-      const busy = (g.pState === "light" && !attackTail) || (g.pState === "heavy" && !attackTail) || g.pState === "hurt";
+      const attackTail = (g.pState === "light" && g.pT > 0.26 * 0.55) || (g.pState === "heavy" && g.pT > 0.46 * 0.55) || (g.pState === "kick" && g.pT > 0.3 * 0.55);
+      const busy = (g.pState === "light" && !attackTail) || (g.pState === "heavy" && !attackTail) || (g.pState === "kick" && !attackTail) || g.pState === "hurt" || g.pState === "execute" || g.pState === "special";
       if (!busy && live > 0) {
-        if (k[" "]) {
+        if (k["e"]) {
           if (g.dashCd <= 0) {
             g.pState = "dash"; g.pT = 0.18; g.dashCd = 0.45; g.invuln = 0.3;
+            sfx("dash");
           }
-        } else if (k["l"]) {
+        } else if (k["shift"]) {
           if (g.pState !== "parry") { g.pState = "parry"; g.pT = 0.3; g.parryWindow = 0.22; }
           else g.pT = 0.3;
+        } else if (k["u"]) {
+          const target = g.enemies.find((e) => e.state === "stunned" && (e.x - g.px) * g.pfacing > -20 && (e.x - g.px) * g.pfacing < 130 && Math.abs(yOf(e.d) - yOf(g.pd)) < LANE_REACH + 14);
+          if (target) {
+            g.pState = "execute"; g.pT = 0; g.hitDone = false;
+            g.invuln = 0.9;
+            g.executeTarget = target;
+          }
+        } else if (k["l"]) {
+          g.pState = "kick"; g.pT = 0; g.hitDone = false;
+          sfx("kick");
         } else if (k["j"]) {
           g.pState = "light"; g.pT = 0; g.hitDone = false;
+          sfx("light");
         } else if (k["k"]) {
           g.pState = "heavy"; g.pT = 0; g.hitDone = false;
-        } else if (k["f"] && g.furyMeter >= 100) {
+          sfx("heavy");
+        } else if (k["i"] && g.furyMeter >= 100) {
           g.furyActive = 6; g.furyMeter = 0;
           g.bannerText = "BERSERKER FURY!"; g.banner = 1.2;
           g.shake = 6;
+          sfx("fury");
         } else {
           // checklist 1: cap the diagonal vector magnitude at MOVE_MAX
           let moveN = move, dmoveN = dmove;
@@ -1077,8 +1308,8 @@ export default function ViaRomaBrawler() {
         g.pT -= live;
         if (g.pT <= 0) g.pState = "idle";
       }
-      if ((g.pState === "light" || g.pState === "heavy" || g.pState === "special") && live > 0) {
-        const dur = g.pState === "light" ? 0.26 : g.pState === "heavy" ? 0.46 : 0.55;
+      if ((g.pState === "light" || g.pState === "heavy" || g.pState === "kick" || g.pState === "special") && live > 0) {
+        const dur = g.pState === "light" ? 0.26 : g.pState === "heavy" ? 0.46 : g.pState === "kick" ? 0.3 : 0.55;
         if (g.pState === "special" && !g.hitDone && g.pT > dur * 0.25) {
           // spin attack: hits everything around the player
           g.hitDone = true;
@@ -1107,8 +1338,8 @@ export default function ViaRomaBrawler() {
         const prog = g.pT / dur;
         // active frame ~ prog 0.35..0.6
         if (!g.hitDone && prog > 0.38 && prog < 0.62) {
-          const range = g.pState === "light" ? 95 : 120;
-          const dmgBase = g.pState === "light" ? 6 : 15;
+          const range = g.pState === "light" ? 95 : g.pState === "kick" ? 100 : 120;
+          const dmgBase = g.pState === "light" ? 6 : g.pState === "kick" ? 9 : 15;
           const dmg = dmgBase * (CHARS[g.char]?.dmg ?? 1) * (g.furyActive > 0 ? 2 : 1);
           g.hitDone = true;
           g.slashes.push({ x: g.px + g.pfacing * 60, y: yOf(g.pd) - 62, dir: g.pfacing, life: 0.18, heavy: g.pState === "heavy" });
@@ -1134,23 +1365,20 @@ export default function ViaRomaBrawler() {
               e.hp -= dmg3;
               e.flash = 0.2;
               hitAny = true;
+              if (g.pState === "kick" && e.kind !== "boss") {
+                e.state = "stunned"; e.stun = 1.2;
+                g.bannerText = "STAGGERED — PRESS U TO EXECUTE"; g.banner = 0.7;
+              }
               if (e.beingHit <= 0) {
                 e.beingHit = HIT_STUN;
                 e.vx = (e.x >= g.px ? 1 : -1) * (g.pState === "heavy" || g.weapon?.kind === "club" ? 320 : 200);
                 if (e.state === "windup") e.state = "walk";
               }
               bloodBurst(g, e.x - g.pfacing * 10, yOf(e.d) - 60, g.pState === "heavy" ? 14 : 7);
-              if (g.pState === "heavy" && e.state === "stunned") {
-                // EXECUTION
-                e.hp = 0;
-                g.shake = 11; g.hitStop = 0.14;
-                g.bannerText = "EXECUTION!"; g.banner = 0.9;
-                g.score += 300;
-                bloodBurst(g, e.x, yOf(e.d) - 70, 34);
-                g.rings.push({ x: e.x, y: yOf(e.d) - 70, r: 10, max: 130, life: 0.4, color: "#c02020" });
-              } else if (g.pState === "heavy") { e.x += g.pfacing * 26; g.shake = 5; g.hitStop = 0.06; }
+              if (g.pState === "heavy") { e.x += g.pfacing * 26; g.shake = 5; g.hitStop = 0.06; }
               g.furyMeter = Math.min(100, g.furyMeter + 8);
               if (e.hp <= 0) {
+                sfx("death");
                 // C&D-style: fallen enemies sometimes drop their weapon
                 if (e.kind !== "boss" && Math.random() < 0.25 && g.items.length < 3) {
                   g.items.push({ kind: e.kind === "brute" ? "club" : "knife", x: e.x, d: e.d });
@@ -1164,7 +1392,27 @@ export default function ViaRomaBrawler() {
               }
             }
           }
+          for (const p of g.props) {
+            if (p.broken) continue;
+            const d = (p.x - g.px) * g.pfacing;
+            if (d > -20 && d < range + 20 && Math.abs(yOf(p.d) - yOf(g.pd)) < LANE_REACH + 12) {
+              p.hp -= dmg;
+              hitAny = true;
+              for (let i = 0; i < 5; i++) g.particles.push({ x: p.x, y: yOf(p.d) - 30, vx: (Math.random() - 0.5) * 200, vy: -100 - Math.random() * 140, life: 0.5, color: p.kind === "urn" ? "#b0714a" : "#8a5a2e", r: 2 + Math.random() * 2 });
+              if (p.hp <= 0) {
+                p.broken = true;
+                g.score += 25;
+                g.shake = Math.max(g.shake, 3);
+                sfx("break");
+                for (let i = 0; i < 14; i++) g.particles.push({ x: p.x, y: yOf(p.d) - 24, vx: (Math.random() - 0.5) * 300, vy: -140 - Math.random() * 180, life: 0.7, color: p.kind === "urn" ? "#b0714a" : "#8a5a2e", r: 2 + Math.random() * 3 });
+                const roll = Math.random();
+                if (roll < 0.22) { g.php = Math.min(CHARS[g.char]?.hp ?? 100, g.php + 10); g.bannerText = "+10 VITA"; g.banner = 0.8; sfx("pickup"); }
+                else if (roll < 0.5 && g.items.length < 3) { g.items.push({ kind: Math.random() < 0.5 ? "knife" : "club", x: p.x, d: p.d }); }
+              }
+            }
+          }
           if (hitAny) {
+            sfx("hit");
             g.combo += 1;
             g.comboT = 1.6;
             g.score += 5 * g.combo;
@@ -1172,6 +1420,27 @@ export default function ViaRomaBrawler() {
           }
         }
         if (prog >= 1) { g.pState = "idle"; g.hitDone = false; }
+      }
+      if (g.pState === "execute" && live > 0) {
+        const dur = 0.7;
+        g.pT += live;
+        const prog = g.pT / dur;
+        const e = g.executeTarget;
+        if (e && !g.hitDone && prog > 0.45) {
+          g.hitDone = true;
+          if (e.state !== "dead") {
+            e.hp = 0; e.state = "dead"; e.t = 0;
+            g.shake = 12; g.hitStop = 0.16;
+            g.bannerText = "EXECUTION!"; g.banner = 0.9;
+            g.score += 300;
+            g.furyMeter = Math.min(100, g.furyMeter + 25);
+            bloodBurst(g, e.x, yOf(e.d) - 70, 40);
+            g.rings.push({ x: e.x, y: yOf(e.d) - 70, r: 10, max: 150, life: 0.45, color: "#c02020" });
+            g.splats.push({ x: e.x, y: yOf(e.d) + 10, r: 24 + Math.random() * 16, a: 0.5, rot: Math.random() * 6 });
+            sfx("execute");
+          }
+        }
+        if (prog >= 1) { g.pState = "idle"; g.hitDone = false; g.executeTarget = null; }
       }
       if (g.pState === "hurt" && live > 0) {
         g.pT -= live;
@@ -1206,7 +1475,7 @@ export default function ViaRomaBrawler() {
             // in strike range: face the player, wind up an attack on cooldown
             e.facing = dx >= 0 ? 1 : -1;
             e.attackT += live;
-            if (e.attackT >= ATTACK_CD && attackers < 2) {
+            if (e.attackT >= ATTACK_CD * DD.atkCd && attackers < DD.maxAttackers) {
               e.attackT = 0;
               e.state = "windup"; e.t = 0;
             }
@@ -1214,8 +1483,8 @@ export default function ViaRomaBrawler() {
             // chase: velocity toward the player's position (x and z)
             e.attackT = 0;
             const n = Math.max(1, distPx);
-            e.x += (dx / n) * def.speed * e.speedMul * live;
-            e.d = Math.max(0.03, Math.min(0.97, e.d + ((dz / n) * def.speed * e.speedMul * live) / (FLOOR_BOT - FLOOR_TOP)));
+            e.x += (dx / n) * def.speed * e.speedMul * DD.enemySpd * live;
+            e.d = Math.max(0.03, Math.min(0.97, e.d + ((dz / n) * def.speed * e.speedMul * DD.enemySpd * live) / (FLOOR_BOT - FLOOR_TOP)));
             e.walkPhase += live * 9;
             e.facing = dx >= 0 ? 1 : -1;
           }
@@ -1237,9 +1506,11 @@ export default function ViaRomaBrawler() {
               bloodBurst(g, e.x, yOf(e.d) - 80, 8, "#ffd040");
               bloodBurst(g, e.x, yOf(e.d) - 80, 8, "#fff0a0");
               g.rings.push({ x: g.px + g.pfacing * 40, y: yOf(g.pd) - 66, r: 6, max: 70, life: 0.3, color: "#ffe080" });
+              sfx("parry");
             } else if (hit) {
-              g.php -= def.dmg;
+              g.php -= Math.max(1, Math.round(def.dmg * DD.enemyDmg));
               g.pState = "hurt"; g.pT = 0.2;
+              sfx("hurt");
               g.combo = 0;
               g.flash = 0.2; g.shake = 6;
               bloodBurst(g, g.px, yOf(g.pd) - 70, 10);
@@ -1254,6 +1525,7 @@ export default function ViaRomaBrawler() {
                   g.shake = 8;
                 } else {
                   g.status = "over";
+                  sfx("over");
                   sync(g);
                 }
               }
@@ -1328,6 +1600,7 @@ export default function ViaRomaBrawler() {
         if (g.wave >= sections) {
           if (!g.cleared.includes(stg.id)) g.cleared.push(stg.id);
           g.status = stg.id === "boss" ? "win" : "stageClear";
+          sfx("clear");
           sync(g);
         } else {
           g.bannerText = "GO \u21b7"; g.banner = 1.1;
@@ -1337,6 +1610,7 @@ export default function ViaRomaBrawler() {
         g.waveTriggered++;
         stg.waves[g.wave].forEach((w) => { for (let i = 0; i < w.count; i++) g.spawnQueue.push({ kind: w.kind }); });
         g.bannerText = `WAVE ${g.wave + 1} / ${sections}`; g.banner = 1.2;
+        sfx("select");
       }
       // invisible barrier while a fight is on
       if (g.waveTriggered > g.wave && g.wave < sections) {
@@ -1350,7 +1624,7 @@ export default function ViaRomaBrawler() {
       const alive = g.enemies.filter((e) => e.state !== "dead").length;
       if (g.spawnQueue.length > 0 && alive < 4) {
         g.spawnQueue.splice(0, 1).forEach((s) => {
-          g.enemies.push(spawnEnemy(s.kind, g.camera));
+          g.enemies.push(spawnEnemy(s.kind, g.camera, g.difficulty));
         });
       }
 
@@ -1431,6 +1705,53 @@ export default function ViaRomaBrawler() {
         });
       }
 
+      for (const p of g.props) {
+        renderables.push({
+          x: p.x,
+          y: yOf(p.d),
+          draw: () => {
+            const sc = 0.8 + p.d * 0.34;
+            ctx.save();
+            ctx.translate(p.x, yOf(p.d));
+            ctx.scale(sc, sc);
+            if (p.broken) {
+              ctx.fillStyle = p.kind === "urn" ? "#6a4228" : "#5a3c1e";
+              ctx.beginPath(); ctx.ellipse(0, -3, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = "#3a2812";
+              ctx.fillRect(-16, -8, 12, 5); ctx.fillRect(4, -6, 10, 4);
+              ctx.restore();
+              return;
+            }
+            if (p.kind === "crate") {
+              ctx.fillStyle = "#0c0a08"; ctx.fillRect(-19, -45, 40, 47);
+              ctx.fillStyle = "#8a5a2e"; ctx.fillRect(-17, -43, 36, 43);
+              ctx.strokeStyle = "#5a3a1e"; ctx.lineWidth = 4;
+              ctx.strokeRect(-17, -43, 36, 43);
+              ctx.beginPath(); ctx.moveTo(-17, -43); ctx.lineTo(19, 0); ctx.moveTo(19, -43); ctx.lineTo(-17, 0); ctx.stroke();
+            } else if (p.kind === "barrel") {
+              ctx.fillStyle = "#0c0a08";
+              ctx.beginPath(); ctx.ellipse(0, -22, 18, 26, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = "#7a4e26";
+              ctx.beginPath(); ctx.ellipse(0, -22, 15, 23, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = "#3a2812"; ctx.lineWidth = 3;
+              ctx.beginPath(); ctx.ellipse(0, -32, 15, 5, 0, 0, Math.PI * 2); ctx.stroke();
+              ctx.beginPath(); ctx.ellipse(0, -12, 15, 5, 0, 0, Math.PI * 2); ctx.stroke();
+            } else {
+              ctx.fillStyle = "#0c0a08";
+              ctx.beginPath(); ctx.ellipse(0, -20, 13, 22, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = "#b0714a";
+              ctx.beginPath(); ctx.ellipse(0, -20, 10, 19, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = "#8a4e2e"; ctx.fillRect(-4, -46, 8, 10);
+            }
+            if (p.hp < p.maxHp * 0.6) {
+              ctx.strokeStyle = "rgba(20,12,6,0.8)"; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.moveTo(-6, -38); ctx.lineTo(2, -24); ctx.lineTo(-4, -10); ctx.stroke();
+            }
+            ctx.restore();
+          },
+        });
+      }
+
       // player
       renderables.push({
         x: g.px,
@@ -1448,7 +1769,7 @@ export default function ViaRomaBrawler() {
           }
           drawSprite(ctx, g.px, yOf(g.pd) - g.pAir, g.pfacing, g.char, {
             h: 200, walk: g.phase, state: g.pState, flash: g.flash, fury: g.furyActive > 0, dscale: 0.8 + g.pd * 0.34,
-            prog: g.pState === "light" ? g.pT / 0.26 : g.pState === "heavy" ? g.pT / 0.46 : 1,
+            prog: g.pState === "light" ? g.pT / 0.26 : g.pState === "heavy" ? g.pT / 0.46 : g.pState === "kick" ? g.pT / 0.3 : g.pState === "execute" ? g.pT / 0.7 : 1,
             squash: g.squash,
             air: g.pAir,
             weaponOverride: g.weapon ? g.weapon.kind : undefined,
@@ -1456,7 +1777,7 @@ export default function ViaRomaBrawler() {
             fallback: () => drawFigure(ctx, g.px, GROUND, g.pfacing,
               { cloth: "#a03030", metal: "#cfd6e4", skin: "#d9a878" },
               { walk: g.phase, state: g.pState, shield: true, flash: g.flash, fury: g.furyActive > 0,
-                prog: g.pState === "light" ? g.pT / 0.26 : g.pState === "heavy" ? g.pT / 0.46 : 1,
+                prog: g.pState === "light" ? g.pT / 0.26 : g.pState === "heavy" ? g.pT / 0.46 : g.pState === "kick" ? g.pT / 0.3 : g.pState === "execute" ? g.pT / 0.7 : 1,
                 crest: true, cape: "#8a2020", pteruges: true, weapon: "sword" }),
           });
         },
@@ -1610,7 +1931,7 @@ export default function ViaRomaBrawler() {
       }
       ctx.font = "9px Georgia";
       ctx.fillStyle = g.furyActive > 0 ? "#ff7030" : "#8a7a5a";
-      ctx.fillText(g.furyActive > 0 ? "FURY " + g.furyActive.toFixed(1) + "s" : "FURY  [ F ]", 276, 52);
+      ctx.fillText(g.furyActive > 0 ? "FURY " + g.furyActive.toFixed(1) + "s" : "FURY  [ I ]", 276, 52);
       if (g.weapon) {
         ctx.font = "9px Georgia";
         ctx.fillStyle = "#e0b050";
@@ -1646,6 +1967,8 @@ export default function ViaRomaBrawler() {
       ctx.font = "9px Georgia";
       ctx.fillStyle = "#8a7a5a";
       ctx.fillText(stg.sub.toUpperCase() + "  ·  AREA " + Math.min(g.wave + 1, stg.waves.length) + "/" + stg.waves.length, W - 14, 42);
+      ctx.fillStyle = "#8a7a5a";
+      ctx.fillText(CAMPAIGNS[stg.camp] + "  ·  " + DIFF[g.difficulty].label + (audioOn ? "" : "  ·  MUTED"), W - 14, 56);
       ctx.textAlign = "left";
 
       // flashing GO arrow when the road is clear
@@ -1685,7 +2008,7 @@ export default function ViaRomaBrawler() {
         ctx.fillRect(W / 2 - 220, H - 34, 440, 22);
         ctx.font = "bold 11px Georgia";
         ctx.fillStyle = "#e0c060";
-        ctx.fillText("BRENNUS, WARLORD OF THE NORTH", W / 2 - 212, H - 20);
+        ctx.fillText("VULTURIX, THE CARRION KING", W / 2 - 212, H - 20);
         drawHpBar(ctx, W / 2 - 60, H - 30, 270, 12, boss.hp / boss.maxHp, "#c02020");
       }
 
@@ -1717,11 +2040,11 @@ export default function ViaRomaBrawler() {
     const prev = gRef.current;
     const g = newGame(prev.stage);
     g.char = prev.char; g.score = prev.score; g.lives = prev.lives;
+    g.difficulty = prev.difficulty; g.seenCamps = [...prev.seenCamps];
     g.php = CHARS[g.char]?.hp ?? 100;
     g.status = "play";
     gRef.current = g;
     const stg = STAGES[g.stage];
-    stg.waves[0].forEach((w) => { for (let i = 0; i < w.count; i++) g.spawnQueue.push({ kind: w.kind }); });
     g.bannerText = stg.name; g.banner = 1.6;
     sync(g);
   };
@@ -1732,14 +2055,25 @@ export default function ViaRomaBrawler() {
     const g = newGame(idx < 0 ? 0 : idx);
     g.char = prev.char; g.score = prev.score; g.lives = prev.lives;
     g.cleared = [...prev.cleared];
+    g.difficulty = prev.difficulty; g.seenCamps = [...prev.seenCamps];
     g.php = CHARS[g.char]?.hp ?? 100;
     g.status = "story";
     gRef.current = g;
     sync(g);
+    sfx("select");
+    const camp = STAGES[g.stage].camp;
+    if (!g.seenCamps.includes(camp)) {
+      g.seenCamps.push(camp);
+      setIntroSlide(0);
+      setUi((u) => ({ ...u, status: "campIntro" }));
+    }
   };
 
   const restartAll = () => {
+    const prev = gRef.current;
     gRef.current = newGame(0);
+    gRef.current.difficulty = prev.difficulty;
+    gRef.current.lives = DIFF[prev.difficulty].lives;
     gRef.current.status = "title";
     sync(gRef.current);
   };
@@ -1787,6 +2121,42 @@ export default function ViaRomaBrawler() {
     </div>
   );
 
+  if (ui.status === "difficulty") {
+    return (
+      <Backdrop bg={BG_IMGS.arena}>
+        <div className="text-center mb-8">
+          <Kicker>Choose your burden</Kicker>
+          <h1 className="text-4xl md:text-6xl font-black uppercase tracking-[0.1em] text-[#f0e6d2]" style={displayFont}>
+            SELECT <span style={{ color: "#e0b050" }}>DIFFICULTY</span>
+          </h1>
+          <p className="text-xs italic text-[#8a7a5a] mt-3 tracking-wide">The road north is the same. What waits on it is not.</p>
+        </div>
+        <div className="grid md:grid-cols-3 gap-4">
+          {(Object.keys(DIFF) as Diff[]).map((d, idx) => (
+            <motion.button key={d}
+              initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + idx * 0.09, duration: 0.35 }}
+              className="group bg-[#141008]/80 border border-[#3a2e1e] hover:border-[#e0b050] text-left p-5 backdrop-blur-sm transition-colors"
+              onClick={() => {
+                sfx("select"); startMusic();
+                const g = gRef.current;
+                g.difficulty = d;
+                g.lives = DIFF[d].lives;
+                setUi({ ...ui, status: "select" });
+              }}>
+              <h3 className="text-2xl font-black uppercase tracking-wider text-[#e0b050] mb-2" style={displayFont}>{DIFF[d].label}</h3>
+              <p className="text-xs text-[#c9b896] leading-relaxed min-h-[3rem]">{DIFF[d].desc}</p>
+              <div className="space-y-1.5 pt-3 mt-2 border-t border-[#2a2016]">
+                <StatBar label="Foe HP" frac={DIFF[d].enemyHp / 1.3} />
+                <StatBar label="Foe Dmg" frac={DIFF[d].enemyDmg / 1.6} />
+                <StatBar label="Lives" frac={DIFF[d].lives / 3} />
+              </div>
+            </motion.button>
+          ))}
+        </div>
+      </Backdrop>
+    );
+  }
+
   if (ui.status === "select") {
     return (
       <Backdrop bg={BG_IMGS.arena}>
@@ -1803,9 +2173,13 @@ export default function ViaRomaBrawler() {
               initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + idx * 0.09, duration: 0.35 }}
               className="group bg-[#141008]/80 border border-[#3a2e1e] hover:border-[#e0b050] text-left overflow-hidden backdrop-blur-sm transition-colors"
               onClick={() => {
+                sfx("select"); startMusic();
                 const g = newGame(0);
                 g.char = key;
+                g.difficulty = gRef.current.difficulty;
+                g.lives = DIFF[g.difficulty].lives;
                 g.php = c.hp;
+                g.seenCamps = [0];
                 gRef.current = g;
                 setIntroSlide(0);
                 setUi({ ...ui, status: "intro" });
@@ -1831,9 +2205,10 @@ export default function ViaRomaBrawler() {
     );
   }
 
-  if (ui.status === "intro") {
-    const slide = INTRO_SLIDES[Math.min(introSlide, INTRO_SLIDES.length - 1)];
-    const last = introSlide >= INTRO_SLIDES.length - 1;
+  if (ui.status === "intro" || ui.status === "campIntro") {
+    const slides = ui.status === "campIntro" ? CAMP_INTROS[STAGES[gRef.current.stage].camp] : INTRO_SLIDES;
+    const slide = slides[Math.min(introSlide, slides.length - 1)];
+    const last = introSlide >= slides.length - 1;
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center relative overflow-hidden p-4">
         <motion.img key={slide.img} src={INTRO_IMGS[slide.img]} alt=""
@@ -1842,7 +2217,7 @@ export default function ViaRomaBrawler() {
         <div className="absolute inset-0" style={{ background: "linear-gradient(to right, rgba(10,9,8,0.88) 0%, rgba(10,9,8,0.25) 60%, rgba(10,9,8,0.3) 100%)" }} />
         <motion.div initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }}
           className="relative z-10 w-full max-w-2xl">
-          <Kicker>Prologue · {introSlide + 1} of {INTRO_SLIDES.length}</Kicker>
+          <Kicker>{ui.status === "campIntro" ? "Campaign" : "Prologue"} · {introSlide + 1} of {slides.length}</Kicker>
           <h2 className="text-3xl md:text-5xl font-black uppercase tracking-wide text-[#f0e6d2] mb-5 leading-tight" style={displayFont}>
             {slide.title}
           </h2>
@@ -1851,12 +2226,12 @@ export default function ViaRomaBrawler() {
           </p>
           <div className="flex items-center gap-6">
             <GoldButton onClick={() => { if (last) setUi({ ...ui, status: "story" }); else setIntroSlide(introSlide + 1); }}>
-              {last ? "March to the arena" : "Continue"}
+              {last ? (ui.status === "campIntro" ? "To battle" : "March to the arena") : "Continue"}
             </GoldButton>
             <GhostButton onClick={() => setUi({ ...ui, status: "story" })}>Skip intro</GhostButton>
           </div>
           <div className="flex gap-2 mt-8">
-            {INTRO_SLIDES.map((_, i) => (
+            {slides.map((_, i) => (
               <div key={i} className={`h-1 w-8 ${i <= introSlide ? "bg-[#e0b050]" : "bg-[#3a2e1e]"}`} />
             ))}
           </div>
@@ -1879,14 +2254,18 @@ export default function ViaRomaBrawler() {
             <p className="text-xs md:text-sm text-[#8a7a5a] italic max-w-md mx-auto leading-relaxed mb-8">
               A disgraced soldier, a bounty on his head, and five brutal fights between Rome and the warlord who waits at the Rhine.
             </p>
-            <GoldButton onClick={() => setUi({ ...ui, status: "select" })}>Choose your fighter</GoldButton>
+            <GoldButton onClick={() => { sfx("select"); startMusic(); setUi({ ...ui, status: "difficulty" }); }}>Begin the campaign</GoldButton>
             <p className="text-[10px] uppercase tracking-[0.25em] text-[#5a4a36] mt-10">
-              A / D move · W / S depth · J light · K heavy · L parry · Space dash · F fury
+              A / D move · W / S depth · J light · K heavy · L kick · Space jump · Shift parry · E dash · I fury · U execute
             </p>
+            <p className="text-[10px] uppercase tracking-[0.25em] text-[#5a4a36] mt-3">
+              Keyboard + Xbox controller · M toggles sound
+            </p>
+            <GhostButton onClick={toggleMute}>{muted ? "Sound off — click to unmute" : "Sound on — click to mute"}</GhostButton>
           </div>
         ) : (
           <div className="md:pl-10">
-            <Kicker>{gRef.current.cleared.length} cleared · Next area</Kicker>
+            <Kicker>{CAMPAIGNS[STAGES[gRef.current.stage].camp]} · {gRef.current.cleared.length} cleared · {DIFF[gRef.current.difficulty].label}</Kicker>
             <h2 className="text-4xl md:text-6xl font-black uppercase leading-none tracking-tight text-[#f0e6d2] mb-3" style={displayFont}>
               {ui.name.replace("· ", "").replace(" ·", " ")}
             </h2>
@@ -1903,7 +2282,7 @@ export default function ViaRomaBrawler() {
 
   if (ui.status === "map") {
     const cleared = gRef.current.cleared;
-    const unlocked = (id: string) => id === "arena" || (LEVEL_EDGES[id] ?? []).some((n) => cleared.includes(n));
+    const unlocked = (id: string) => id === "arena" || Object.entries(LEVEL_EDGES).some(([from, tos]) => tos.includes(id) && cleared.includes(from));
     const edgeState = (from: string, to: string) => {
       if (cleared.includes(from) && cleared.includes(to)) return "#e0b050";
       if (cleared.includes(from) && unlocked(to)) return "#e0b05055";
@@ -1912,7 +2291,7 @@ export default function ViaRomaBrawler() {
     return (
       <Backdrop bg={BG_IMGS.forest}>
         <div className="text-center mb-4">
-          <Kicker>Campaign · {cleared.length} of {STAGES.length} cleared</Kicker>
+          <Kicker>{cleared.length} of {STAGES.length} stages cleared · {DIFF[gRef.current.difficulty].label}</Kicker>
           <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-[#f0e6d2]" style={displayFont}>
             THE ROAD <span style={{ color: "#e0b050" }}>NORTH</span>
           </h2>
@@ -1946,9 +2325,9 @@ export default function ViaRomaBrawler() {
                     fill={done ? "#e0b050" : open ? "#141008" : "#0d0b08"}
                     stroke={done ? "#f5e2b0" : open ? "#e0b050" : "#3a2e1e"}
                     strokeWidth={open ? 3 : 2} />
-                  <text x={x} y={y + 5} textAnchor="middle" fontSize="16" fill={done ? "#141008" : open ? "#e0b050" : "#5a4a36"}
+                  <text x={x} y={y + 5} textAnchor="middle" fontSize="13" fill={done ? "#141008" : open ? "#e0b050" : "#5a4a36"}
                     style={{ fontWeight: 900, fontFamily: "'Arial Black', sans-serif" }}>
-                    {done ? "✓" : st.id === "boss" ? "☠" : st.name.charAt(0)}
+                    {done ? "✓" : st.id === "boss" ? "☠" : st.name.split(" · ")[0]}
                   </text>
                   <text x={x} y={y - 44} textAnchor="middle" fontSize="13" fill={done ? "#8a7a5a" : open ? "#f0e6d2" : "#4a3e2e"}
                     style={{ fontWeight: "bold", letterSpacing: "0.2em" }}>
@@ -2029,7 +2408,7 @@ export default function ViaRomaBrawler() {
           </div>
           <div className="flex gap-2 items-center">
             {[
-              ["A/D", "move"], ["W/S", "depth"], ["E", "jump"], ["J", "light"], ["K", "heavy"], ["L", "parry"], ["SPC", "dash"], ["F", "fury"],
+              ["A/D", "move"], ["W/S", "depth"], ["SPC", "jump"], ["J", "light"], ["K", "heavy"], ["L", "kick"], ["SHFT", "parry"], ["E", "dash"], ["I", "fury"], ["U", "execute"],
             ].map(([key, label]) => (
               <span key={key} className="text-[9px] uppercase tracking-wider text-[#8a7a5a] hidden md:inline">
                 <b className="text-[#c9b896]">{key}</b> {label}
@@ -2057,7 +2436,9 @@ export default function ViaRomaBrawler() {
         {/* cabinet footer */}
         <div className="flex items-center justify-between px-4 pt-3">
           <span className="text-[9px] uppercase tracking-[0.3em] text-[#5a4a36]">Chapter {gRef.current.stage + 1} · {STAGES[gRef.current.stage].sub}</span>
-          <span className="text-[9px] uppercase tracking-[0.3em] text-[#5a4a36]">Mistral Arcade · S.P.Q.R.</span>
+          <span className="text-[9px] uppercase tracking-[0.3em] text-[#5a4a36]">
+            {DIFF[gRef.current.difficulty].label} · <button className="hover:text-[#c9b896]" onClick={toggleMute}>{muted ? "SOUND OFF" : "SOUND ON"}</button> · S.P.Q.R.
+          </span>
         </div>
       </div>
     </div>
