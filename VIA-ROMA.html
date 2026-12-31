@@ -300,6 +300,20 @@ const bloodBurst = (g: GS, x: number, y: number, n: number, color = "#c02020") =
   }
 };
 
+const killEnemy = (g: GS, e: Enemy) => {
+  if (e.state === "dead") return;
+  sfx("death");
+  if (e.kind !== "boss" && Math.random() < 0.25 && g.items.length < 3) {
+    g.items.push({ kind: e.kind === "brute" ? "club" : "knife", x: e.x, d: e.d });
+  }
+  e.state = "dead"; e.t = 0;
+  bloodBurst(g, e.x, yOf(e.d) - 70, 22);
+  g.splats.push({ x: e.x, y: yOf(e.d) + 10, r: 18 + Math.random() * 16, a: 0.45, rot: Math.random() * 6 });
+  g.rings.push({ x: e.x, y: yOf(e.d) - 70, r: 8, max: 90, life: 0.3, color: "#c02020" });
+  g.furyMeter = Math.min(100, g.furyMeter + 10);
+  g.score += ENEMY_SCORE[e.kind] ?? 100;
+};
+
 
 /* ---------------- AI-painted sprites (transparent PNG, data URIs) ---------------- */
 
@@ -1725,6 +1739,7 @@ export default function ViaRomaBrawler() {
                 if (e.state === "windup") e.state = "walk";
               }
               bloodBurst(g, e.x, yOf(e.d), 8, e.kind === "boss" ? "#8a2020" : "#a02828");
+              if (e.hp <= 0) killEnemy(g, e);
             }
           }
           g.particles.push({ x: g.px, y: yOf(g.pd) - 60, vx: 0, vy: 0, life: 0.3, color: "#ffd040", r: 46 });
@@ -1772,19 +1787,7 @@ export default function ViaRomaBrawler() {
               bloodBurst(g, e.x - g.pfacing * 10, yOf(e.d) - 60, g.pState === "heavy" ? 14 : 7);
               if (g.pState === "heavy") { e.x += g.pfacing * 34; g.shake = 7; g.hitStop = 0.1; }
               g.furyMeter = Math.min(100, g.furyMeter + 8);
-              if (e.hp <= 0) {
-                sfx("death");
-                // C&D-style: fallen enemies sometimes drop their weapon
-                if (e.kind !== "boss" && Math.random() < 0.25 && g.items.length < 3) {
-                  g.items.push({ kind: e.kind === "brute" ? "club" : "knife", x: e.x, d: e.d });
-                }
-                e.state = "dead"; e.t = 0;
-                bloodBurst(g, e.x, yOf(e.d) - 70, 22);
-                g.splats.push({ x: e.x, y: yOf(e.d) + 10, r: 18 + Math.random() * 16, a: 0.45, rot: Math.random() * 6 });
-                g.rings.push({ x: e.x, y: yOf(e.d) - 70, r: 8, max: 90, life: 0.3, color: "#c02020" });
-                g.furyMeter = Math.min(100, g.furyMeter + 10);
-                g.score += ENEMY_SCORE[e.kind] ?? 100;
-              }
+              if (e.hp <= 0) killEnemy(g, e);
             }
           }
           for (const p of g.props) {
@@ -2450,6 +2453,7 @@ export default function ViaRomaBrawler() {
     const prev = gRef.current;
     const g = newGame(prev.stage);
     g.char = prev.char; g.score = prev.score; g.lives = prev.lives;
+    g.cleared = [...prev.cleared];
     g.difficulty = prev.difficulty; g.seenCamps = [...prev.seenCamps];
     g.mode = prev.mode; g.continues = prev.continues; g.quickStart = prev.quickStart;
     g.php = playerMaxHp(g);
