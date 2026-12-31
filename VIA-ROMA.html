@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VIA ROMA – Steel of the Legions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 <style>
-html,body,#root{margin:0;min-height:100%;background:#090807}
+html,body,#root{margin:0;min-height:100%;background:#17100c}
 body{font-family:Georgia,serif}button{cursor:pointer}
 #err{position:fixed;inset:auto 12px 12px 12px;background:#2a0e0e;color:#f0c0c0;border:1px solid #7a2020;
 padding:12px;border-radius:6px;font:12px/1.5 monospace;white-space:pre-wrap;display:none;z-index:99;max-height:40vh;overflow:auto}
@@ -52,10 +54,10 @@ const yOf = (d: number) => FLOOR_TOP + d * (FLOOR_BOT - FLOOR_TOP);
 type Kind = "bandit" | "guard" | "brute" | "boss";
 
 const ENEMY_DEF: Record<Kind, { hp: number; dmg: number; speed: number; range: number; windup: number; recover: number; color: string; shield?: boolean }> = {
-  bandit: { hp: 18, dmg: 5, speed: 150, range: 62, windup: 0.42, recover: 0.5, color: "#8a5a3a" },
-  guard: { hp: 30, dmg: 8, speed: 100, range: 70, windup: 0.55, recover: 0.65, color: "#7a4a9a", shield: true },
-  brute: { hp: 48, dmg: 13, speed: 70, range: 84, windup: 0.8, recover: 0.9, color: "#5a5a7a" },
-  boss: { hp: 230, dmg: 11, speed: 120, range: 92, windup: 0.6, recover: 0.7, color: "#b03a3a" },
+  bandit: { hp: 18, dmg: 5, speed: 135, range: 62, windup: 0.5, recover: 0.62, color: "#8a5a3a" },
+  guard: { hp: 30, dmg: 8, speed: 92, range: 70, windup: 0.65, recover: 0.8, color: "#7a4a9a", shield: true },
+  brute: { hp: 48, dmg: 13, speed: 62, range: 84, windup: 0.95, recover: 1.05, color: "#5a5a7a" },
+  boss: { hp: 230, dmg: 11, speed: 108, range: 92, windup: 0.72, recover: 0.85, color: "#b03a3a" },
 };
 
 type Enemy = {
@@ -82,7 +84,7 @@ const STAGES: Stage[] = [
   {
     id: "arena", name: "I · THE RED SANDS", sub: "Ludus Magnus, Rome", camp: 0,
     story:
-      "Condemned to the arena for striking a magistrate, you fight for your life before the roaring crowd. Survive, and Rome will remember your name.",
+      "Condemned for striking a magistrate, you are thrown to the sands with a wooden sword and no armor. The crowd wants a show. Give them one they will scream about.",
     sky: ["#3a1c14", "#7a3020"], ground: "#b4885a", deco: "arena",
     waves: [[{ kind: "bandit", count: 2 }], [{ kind: "bandit", count: 3 }], [{ kind: "bandit", count: 2 }, { kind: "guard", count: 1 }]],
     props: [{ x: 520, d: 0.25, kind: "crate" }, { x: 640, d: 0.75, kind: "barrel" }, { x: 1500, d: 0.4, kind: "urn" }, { x: 1620, d: 0.8, kind: "crate" }, { x: 2200, d: 0.3, kind: "barrel" }],
@@ -90,7 +92,7 @@ const STAGES: Stage[] = [
   {
     id: "subura", name: "II · THE SUBURRA", sub: "Streets of Rome", camp: 0,
     story:
-      "His hunters chased you out of the arena once — now they have cornered you in the alleys of the Suburra, where you once hid as a fugitive. The narrow streets will run red.",
+      "The magistrate's hunters tracked you to the worst alleys of the Suburra, where the poor sell their children and the rich sell their silence. No one will hear you die here. Make sure they hear them.",
     sky: ["#1a1420", "#4a2a3a"], ground: "#5a4a44", deco: "city",
     waves: [[{ kind: "bandit", count: 3 }], [{ kind: "guard", count: 2 }], [{ kind: "bandit", count: 2 }, { kind: "brute", count: 1 }]],
     props: [{ x: 560, d: 0.7, kind: "urn" }, { x: 680, d: 0.2, kind: "crate" }, { x: 1440, d: 0.5, kind: "barrel" }, { x: 1560, d: 0.85, kind: "urn" }, { x: 2240, d: 0.35, kind: "crate" }],
@@ -98,7 +100,7 @@ const STAGES: Stage[] = [
   {
     id: "villa", name: "III · THE VILLA OF ASH", sub: "A magistrate's estate", camp: 0,
     story:
-      "The magistrate who sold your legion lives behind marble walls and painted gardens. Tonight his house burns, and his guards learn what the arena already taught you.",
+      "The magistrate who sold your legion feasts behind marble walls while his guards drink your dead men's wine. Tonight the villa burns, and every scream in it is one you paid for.",
     sky: ["#241018", "#5a2430"], ground: "#6a4a3e", deco: "city",
     waves: [[{ kind: "guard", count: 2 }], [{ kind: "bandit", count: 2 }, { kind: "guard", count: 1 }], [{ kind: "brute", count: 1 }, { kind: "guard", count: 2 }]],
     props: [{ x: 540, d: 0.3, kind: "urn" }, { x: 660, d: 0.7, kind: "urn" }, { x: 1480, d: 0.25, kind: "crate" }, { x: 2180, d: 0.6, kind: "barrel" }, { x: 2280, d: 0.2, kind: "crate" }],
@@ -106,7 +108,7 @@ const STAGES: Stage[] = [
   {
     id: "forest", name: "IV · THE GALLIC FOREST", sub: "Transalpina", camp: 1,
     story:
-      "You crossed the Alps as a nameless vagrant, but the bounty men followed. In the Gallic forest the road itself turns against you: ambushers among the oaks, paid in Roman silver.",
+      "Bounty men followed you over the Alps, paid in Roman silver to die trying. Among the oaks the road itself turns against you. The crows have learned to follow you.",
     sky: ["#16241a", "#2a4a34"], ground: "#3a4a2e", deco: "forest",
     waves: [[{ kind: "bandit", count: 4 }], [{ kind: "brute", count: 1 }, { kind: "bandit", count: 2 }], [{ kind: "guard", count: 3 }]],
     props: [{ x: 580, d: 0.4, kind: "barrel" }, { x: 700, d: 0.8, kind: "crate" }, { x: 1520, d: 0.3, kind: "barrel" }, { x: 2260, d: 0.7, kind: "crate" }],
@@ -114,7 +116,7 @@ const STAGES: Stage[] = [
   {
     id: "pass", name: "V · THE ALPINE PASS", sub: "The mountain road", camp: 1,
     story:
-      "The pass is narrow, the night is black, and the rocks above the road are moving. There is no room to surround you here — only room to hold your ground.",
+      "The pass is narrow and the night has no bottom. Things move on the rocks above the road. There is no room to be surrounded here — only room to hold, and to kill.",
     sky: ["#101a24", "#2a3a4a"], ground: "#4a4a44", deco: "forest",
     waves: [[{ kind: "bandit", count: 3 }, { kind: "guard", count: 1 }], [{ kind: "brute", count: 2 }], [{ kind: "brute", count: 1 }, { kind: "bandit", count: 3 }]],
     props: [{ x: 600, d: 0.6, kind: "crate" }, { x: 1500, d: 0.2, kind: "barrel" }, { x: 2200, d: 0.8, kind: "crate" }, { x: 2300, d: 0.4, kind: "barrel" }],
@@ -122,7 +124,7 @@ const STAGES: Stage[] = [
   {
     id: "fort", name: "VI · THE RHINE FORT", sub: "Frontier of the Empire", camp: 1,
     story:
-      "At the Rhine you find your old legion's fort in enemy hands: deserters — men who fled as you did, but sold their honour to the tribes. You never abandoned the Eagle. Tonight, neither will they.",
+      "Your old fort flies a foreign flag over your old legion's grave. The deserters inside sold their oath for tribal silver. You never abandoned the Eagle. Tonight you collect what they owe.",
     sky: ["#20182a", "#3a3450"], ground: "#4a444a", deco: "fort",
     waves: [[{ kind: "guard", count: 2 }, { kind: "bandit", count: 2 }], [{ kind: "brute", count: 2 }], [{ kind: "brute", count: 1 }, { kind: "guard", count: 2 }]],
     props: [{ x: 560, d: 0.25, kind: "crate" }, { x: 680, d: 0.75, kind: "barrel" }, { x: 1460, d: 0.5, kind: "crate" }, { x: 1580, d: 0.2, kind: "barrel" }, { x: 2240, d: 0.65, kind: "crate" }],
@@ -130,7 +132,7 @@ const STAGES: Stage[] = [
   {
     id: "village", name: "VII · THE ASHEN VILLAGE", sub: "The frozen north", camp: 2,
     story:
-      "The villages of the north stand empty, their hearths cold and their doors open. The tribes took everything of value — and left the warlord's mark on every wall.",
+      "The northern villages are empty. No smoke, no dogs, no children — only doors left open and the warlord's mark carved into every wall. Whatever took them is still close.",
     sky: ["#141c28", "#2e3e52"], ground: "#c8d4e0", deco: "snow",
     waves: [[{ kind: "bandit", count: 4 }], [{ kind: "guard", count: 2 }, { kind: "brute", count: 1 }], [{ kind: "brute", count: 2 }, { kind: "bandit", count: 2 }]],
     props: [{ x: 540, d: 0.7, kind: "barrel" }, { x: 660, d: 0.3, kind: "crate" }, { x: 1500, d: 0.6, kind: "urn" }, { x: 2220, d: 0.25, kind: "barrel" }, { x: 2320, d: 0.75, kind: "crate" }],
@@ -138,7 +140,7 @@ const STAGES: Stage[] = [
   {
     id: "snowfield", name: "VIII · THE FROZEN FIELD", sub: "Armies beneath the snow", camp: 2,
     story:
-      "Two armies broke against each other on this field, and neither was allowed to leave. Their survivors still wander the snow, and they will not let you pass unblooded.",
+      "Two armies broke on this field and neither was allowed to leave. Their survivors still walk the snow in their rotted colors, and they will not let you pass unblooded.",
     sky: ["#0e1622", "#28384e"], ground: "#d4deea", deco: "snow",
     waves: [[{ kind: "guard", count: 3 }], [{ kind: "brute", count: 1 }, { kind: "guard", count: 2 }], [{ kind: "brute", count: 2 }, { kind: "bandit", count: 3 }]],
     props: [{ x: 580, d: 0.35, kind: "crate" }, { x: 1480, d: 0.75, kind: "barrel" }, { x: 2260, d: 0.45, kind: "crate" }],
@@ -146,7 +148,7 @@ const STAGES: Stage[] = [
   {
     id: "boss", name: "IX · THE WARLORD", sub: "Vulturix, the Carrion King", camp: 2,
     story:
-      "Before the gate stands the giant who led the raid, wielding an axe two men could barely lift. No wall behind you. No legion before you. Only steel.",
+      "Vulturix waits before the gate with an axe two men could barely lift, wearing the eagles of the legions he has eaten. No wall behind you. No legion before you. Only steel.",
     sky: ["#101826", "#2a3448"], ground: "#c8d4e0", deco: "snow",
     waves: [[{ kind: "boss", count: 1 }]],
     props: [{ x: 520, d: 0.3, kind: "barrel" }, { x: 640, d: 0.7, kind: "crate" }],
@@ -185,13 +187,13 @@ const stageById = (id: string): Stage => {
 };
 
 // ---------- C&D reference tunables ----------
-const MOVE_ACCEL = 2400;
-const MOVE_MAX = 320;
-const JUMP_FORCE = -900;
-const GRAVITY = 2200;
+const MOVE_ACCEL = 1500;
+const MOVE_MAX = 230;
+const JUMP_FORCE = -820;
+const GRAVITY = 2400;
 const ENGAGE_RADIUS = 80;
-const ATTACK_CD = 1.2;
-const HIT_STUN = 0.35;
+const ATTACK_CD = 1.35;
+const HIT_STUN = 0.45;
 const LANE_REACH = 40; // depth tolerance in px
 
 type Diff = "story" | "warrior" | "barbarian";
@@ -292,9 +294,9 @@ let HI_SCORE = 0;
 /* ---------------- playable characters ---------------- */
 
 const CHARS: Record<string, { name: string; latin: string; hp: number; spd: number; dmg: number; desc: string }> = {
-  player: { name: "FELIX", latin: "The Ninth's Ghost", hp: 100, spd: 1, dmg: 1, desc: "Last survivor of a legion sold to ambush by its own officers. He wears his dead comrades' mismatched armor, and follows the deserters' trail north." },
-  gladiator: { name: "KAESO", latin: "The Gravedigger", hp: 120, spd: 0.85, dmg: 1.45, desc: "Buried the arena's dead for twenty years — until he buried a magistrate's son alive. Fights with his iron sepulchre spade." },
-  auxilia: { name: "VALERIA", latin: "The Wolf of Campania", hp: 85, spd: 1.25, dmg: 0.8, desc: "A huntress whose family was sold to the arena for debt. She came back for the games with two knives, and never left." },
+  player: { name: "FELIX", latin: "The Ninth's Ghost", hp: 100, spd: 1, dmg: 1, desc: "The Ninth Legion was sold to an ambush by the men who commanded it. Felix crawled out of the mass grave wearing his dead men's armor. He does not want his honor back. He wants the butchers' heads." },
+  gladiator: { name: "KAESO", latin: "The Gravedigger", hp: 120, spd: 0.85, dmg: 1.45, desc: "Twenty years he buried the arena's dead, and learned where every man keeps his fear. Then he buried a magistrate's son alive, and found he liked the work. The spade is still sharp." },
+  auxilia: { name: "VALERIA", latin: "The Wolf of Campania", hp: 85, spd: 1.25, dmg: 0.8, desc: "They sold her family to the games for a debt her father could not pay. She came back with two knives and a wolf's patience. The debt is still open." },
 };
 
 const IMG_CACHE: Record<string, HTMLImageElement> = {};
@@ -456,17 +458,17 @@ const INTRO_SLIDES: { img: string; title: string; text: string }[] = [
   {
     img: "escape",
     title: "I · THE FLIGHT FROM ROME",
-    text: "Falsely accused of losing his legion's Eagle, a soldier was stripped of his rank and thrown to the arena sands of Rome. But the crowd's roar was not his ending. When the gates opened to drag away the dead, he walked out among them — battered, branded, free — and vanished into the night.",
+    text: "Falsely accused of losing his legion's Eagle, a soldier was stripped of his rank and thrown to the arena sands. The crowd's roar was not his ending. When the gates opened to drag away the dead, he walked out among them — battered, branded, and done with asking Rome for anything.",
   },
   {
     img: "road",
     title: "II · A DISGRACED MAN ON THE ROAD",
-    text: "Hunted as a deserter with silver on his head, he follows the old roads north: sleeping in roadside shrines, trading sword-work for bread, fighting in the alleys of every town. Every mile from Rome is a mile further from the noose.",
+    text: "Hunted with silver on his head, he follows the old roads north, trading sword-work for bread and sleeping where the wolves do not. Every mile from Rome is a mile further from the noose. Behind him, the hunt learns his smell.",
   },
   {
     img: "frontier",
     title: "III · THE NORTHERN ROAD",
-    text: "They say a disgraced soldier can only wash his name clean at the frontier, where the Empire's enemies are honest. Beyond the Alps, a warlord is gathering the tribes against Rome. If he cannot have his honour back — he will take theirs.",
+    text: "They say a disgraced soldier can only wash his name clean at the frontier. Beyond the Alps a warlord gathers the tribes against Rome, wearing the eagles of dead legions. If honor cannot be had back — it will be taken out of his hide.",
   },
 ];
 
@@ -474,17 +476,17 @@ const CAMP_INTROS: { img: string; title: string; text: string }[][] = [
   [{
     img: "escape",
     title: "CAMPAIGN I · THE RED SANDS",
-    text: "Rome has already judged you once. From the arena sands to the magistrate's burning villa, every step of this campaign is an argument won with a blade. Survive the Red Sands, and the road north opens.",
+    text: "Rome has already judged you once. From the arena sands to the magistrate's burning villa, every step of this campaign is an argument won with a blade. The Red Sands remember every man who fell on them. Add to the count.",
   }],
   [{
     img: "road",
     title: "CAMPAIGN II · THE NORTHERN ROAD",
-    text: "Beyond the Alps there are no magistrates left to bribe and no crowds left to please. Only the forest, the mountain pass, and the fort where your old legion's eagle hangs in enemy hands.",
+    text: "Beyond the Alps there are no magistrates left to bribe and no crowds left to please. Only the forest, the pass, and the fort where your legion's eagle hangs in enemy hands. The north does not care whether you are sorry.",
   }],
   [{
     img: "frontier",
     title: "CAMPAIGN III · THE FROZEN KINGDOMS",
-    text: "The snow keeps what it kills. Cross the ashen villages and the frozen field, and at the end of the white road the Carrion King waits with an axe two men could barely lift.",
+    text: "The snow keeps what it kills. Cross the ashen villages and the frozen field, and at the end of the white road the Carrion King waits, wearing the eagles of the legions he has eaten.",
   }],
 ];
 
@@ -533,7 +535,7 @@ const CHAR_PARAMS: Record<string, CharParams> = {
   // FELIX — the Ninth's Ghost (balanced legionary)
   player: { skin: "#c89a72", hair: "#241a10", tunic: "#8a2a22", armor: "#98a0b0", trim: "#c04030", boots: "#54371e", bulk: 1, helmet: "crest", weapon: "gladius", shield: true, cape: "#701812", pteruges: true },
   // KAESO — the Gravedigger (heavy)
-  gladiator: { skin: "#b8845e", hair: "#1a1008", tunic: "#463826", armor: "#6a6a72", trim: "#8a6a2a", boots: "#33261a", bulk: 1.16, helmet: "bandana", weapon: "spade", shield: false, cape: null, pteruges: true },
+  gladiator: { skin: "#b8845e", hair: "#1a1008", tunic: "#463826", armor: "#6a6a72", trim: "#8a5a24", boots: "#33261a", bulk: 1.16, helmet: "bandana", weapon: "spade", shield: false, cape: null, pteruges: true },
   // VALERIA — the Wolf of Campania (fast)
   auxilia: { skin: "#d4a884", hair: "#3a2414", tunic: "#3a4a32", armor: "#7a7a62", trim: "#2a3a22", boots: "#42301a", bulk: 0.9, helmet: "ponytail", weapon: "knives", shield: false, cape: null, pteruges: false },
   // CLOACA RAT — sewer thief
@@ -964,7 +966,7 @@ const drawSprite = (
 const drawHpBar = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, frac: number, color: string) => {
   ctx.fillStyle = "rgba(0,0,0,0.55)";
   ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
-  ctx.fillStyle = "#2a2020";
+  ctx.fillStyle = "#2a1a15";
   ctx.fillRect(x, y, w, h);
   ctx.fillStyle = color;
   ctx.fillRect(x, y, w * Math.max(0, frac), h);
@@ -1071,7 +1073,7 @@ function FighterBust({ charKey, size = 112 }: { charKey: string; size?: number }
     const c = cv.getContext("2d");
     if (!c) return;
     c.clearRect(0, 0, size, size);
-    c.fillStyle = "#1a140e";
+    c.fillStyle = "#241611";
     c.fillRect(0, 0, size, size);
     c.save();
     c.beginPath();
@@ -1228,17 +1230,17 @@ export default function ViaRomaBrawler() {
       if (live > 0 && g.pAir > 0 && (g.pState === "light" || g.pState === "heavy" || g.pState === "hurt" || g.pState === "parry")) {
         g.px = Math.max(g.camera + 40, Math.min(STAGE_LEN - 40, g.px + g.pvx * live));
       }
-      const attackTail = (g.pState === "light" && g.pT > 0.26 * 0.55) || (g.pState === "heavy" && g.pT > 0.46 * 0.55) || (g.pState === "kick" && g.pT > 0.3 * 0.55);
+      const attackTail = (g.pState === "light" && g.pT > 0.34 * 0.55) || (g.pState === "heavy" && g.pT > 0.62 * 0.55) || (g.pState === "kick" && g.pT > 0.38 * 0.55);
       const busy = (g.pState === "light" && !attackTail) || (g.pState === "heavy" && !attackTail) || (g.pState === "kick" && !attackTail) || g.pState === "hurt" || g.pState === "execute" || g.pState === "special";
       if (!busy && live > 0) {
         if (k["e"]) {
           if (g.dashCd <= 0) {
-            g.pState = "dash"; g.pT = 0.18; g.dashCd = 0.45; g.invuln = 0.3;
+            g.pState = "dash"; g.pT = 0.22; g.dashCd = 0.6; g.invuln = 0.3;
             sfx("dash");
           }
         } else if (k["shift"]) {
-          if (g.pState !== "parry") { g.pState = "parry"; g.pT = 0.3; g.parryWindow = 0.22; }
-          else g.pT = 0.3;
+          if (g.pState !== "parry") { g.pState = "parry"; g.pT = 0.34; g.parryWindow = 0.2; }
+          else g.pT = 0.34;
         } else if (k["u"]) {
           const target = g.enemies.find((e) => e.state === "stunned" && (e.x - g.px) * g.pfacing > -20 && (e.x - g.px) * g.pfacing < 130 && Math.abs(yOf(e.d) - yOf(g.pd)) < LANE_REACH + 14);
           if (target) {
@@ -1300,7 +1302,7 @@ export default function ViaRomaBrawler() {
       }
 
       if (g.pState === "dash" && live > 0) {
-        g.px = Math.max(g.camera + 40, Math.min(STAGE_LEN - 40, g.px + g.pfacing * 560 * live));
+        g.px = Math.max(g.camera + 40, Math.min(STAGE_LEN - 40, g.px + g.pfacing * 470 * live));
         g.pT -= live;
         if (g.pT <= 0) g.pState = "idle";
       }
@@ -1309,11 +1311,11 @@ export default function ViaRomaBrawler() {
         if (g.pT <= 0) g.pState = "idle";
       }
       if ((g.pState === "light" || g.pState === "heavy" || g.pState === "kick" || g.pState === "special") && live > 0) {
-        const dur = g.pState === "light" ? 0.26 : g.pState === "heavy" ? 0.46 : g.pState === "kick" ? 0.3 : 0.55;
+        const dur = g.pState === "light" ? 0.34 : g.pState === "heavy" ? 0.62 : g.pState === "kick" ? 0.38 : 0.7;
         if (g.pState === "special" && !g.hitDone && g.pT > dur * 0.25) {
           // spin attack: hits everything around the player
           g.hitDone = true;
-          g.hitStop = 0.05;
+          g.hitStop = 0.08;
           for (const e of g.enemies) {
             if (e.state === "dead") continue;
             const dxs = e.x - g.px;
@@ -1326,7 +1328,7 @@ export default function ViaRomaBrawler() {
               g.score += 30;
               if (e.beingHit <= 0) {
                 e.beingHit = 0.35;
-                e.vx = Math.sign(dxs || 1) * 260;
+                e.vx = Math.sign(dxs || 1) * 340;
                 if (e.state === "windup") e.state = "walk";
               }
               bloodBurst(g, e.x, yOf(e.d), 8, e.kind === "boss" ? "#8a2020" : "#a02828");
@@ -1371,11 +1373,11 @@ export default function ViaRomaBrawler() {
               }
               if (e.beingHit <= 0) {
                 e.beingHit = HIT_STUN;
-                e.vx = (e.x >= g.px ? 1 : -1) * (g.pState === "heavy" || g.weapon?.kind === "club" ? 320 : 200);
+                e.vx = (e.x >= g.px ? 1 : -1) * (g.pState === "heavy" || g.weapon?.kind === "club" ? 420 : 260);
                 if (e.state === "windup") e.state = "walk";
               }
               bloodBurst(g, e.x - g.pfacing * 10, yOf(e.d) - 60, g.pState === "heavy" ? 14 : 7);
-              if (g.pState === "heavy") { e.x += g.pfacing * 26; g.shake = 5; g.hitStop = 0.06; }
+              if (g.pState === "heavy") { e.x += g.pfacing * 34; g.shake = 7; g.hitStop = 0.1; }
               g.furyMeter = Math.min(100, g.furyMeter + 8);
               if (e.hp <= 0) {
                 sfx("death");
@@ -1416,13 +1418,13 @@ export default function ViaRomaBrawler() {
             g.combo += 1;
             g.comboT = 1.6;
             g.score += 5 * g.combo;
-            if (g.pState === "light") g.hitStop = 0.03;
+            if (g.pState === "light") g.hitStop = 0.05;
           }
         }
         if (prog >= 1) { g.pState = "idle"; g.hitDone = false; }
       }
       if (g.pState === "execute" && live > 0) {
-        const dur = 0.7;
+        const dur = 0.85;
         g.pT += live;
         const prog = g.pT / dur;
         const e = g.executeTarget;
@@ -1430,7 +1432,7 @@ export default function ViaRomaBrawler() {
           g.hitDone = true;
           if (e.state !== "dead") {
             e.hp = 0; e.state = "dead"; e.t = 0;
-            g.shake = 12; g.hitStop = 0.16;
+            g.shake = 14; g.hitStop = 0.22;
             g.bannerText = "EXECUTION!"; g.banner = 0.9;
             g.score += 300;
             g.furyMeter = Math.min(100, g.furyMeter + 25);
@@ -1509,7 +1511,7 @@ export default function ViaRomaBrawler() {
               sfx("parry");
             } else if (hit) {
               g.php -= Math.max(1, Math.round(def.dmg * DD.enemyDmg));
-              g.pState = "hurt"; g.pT = 0.2;
+              g.pState = "hurt"; g.pT = 0.32;
               sfx("hurt");
               g.combo = 0;
               g.flash = 0.2; g.shake = 6;
@@ -1700,7 +1702,7 @@ export default function ViaRomaBrawler() {
             });
             // enemy hp bar (small)
             const bw = e.kind === "boss" ? 0 : 46;
-            if (bw > 0) drawHpBar(ctx, e.x - bw / 2, yOf(e.d) - 138 * (0.8 + e.d * 0.34), bw, 5, e.hp / e.maxHp, "#c94f4f");
+            if (bw > 0) drawHpBar(ctx, e.x - bw / 2, yOf(e.d) - 138 * (0.8 + e.d * 0.34), bw, 5, e.hp / e.maxHp, "#c1121f");
           },
         });
       }
@@ -1769,7 +1771,7 @@ export default function ViaRomaBrawler() {
           }
           drawSprite(ctx, g.px, yOf(g.pd) - g.pAir, g.pfacing, g.char, {
             h: 200, walk: g.phase, state: g.pState, flash: g.flash, fury: g.furyActive > 0, dscale: 0.8 + g.pd * 0.34,
-            prog: g.pState === "light" ? g.pT / 0.26 : g.pState === "heavy" ? g.pT / 0.46 : g.pState === "kick" ? g.pT / 0.3 : g.pState === "execute" ? g.pT / 0.7 : 1,
+            prog: g.pState === "light" ? g.pT / 0.34 : g.pState === "heavy" ? g.pT / 0.62 : g.pState === "kick" ? g.pT / 0.38 : g.pState === "execute" ? g.pT / 0.85 : 1,
             squash: g.squash,
             air: g.pAir,
             weaponOverride: g.weapon ? g.weapon.kind : undefined,
@@ -1777,7 +1779,7 @@ export default function ViaRomaBrawler() {
             fallback: () => drawFigure(ctx, g.px, GROUND, g.pfacing,
               { cloth: "#a03030", metal: "#cfd6e4", skin: "#d9a878" },
               { walk: g.phase, state: g.pState, shield: true, flash: g.flash, fury: g.furyActive > 0,
-                prog: g.pState === "light" ? g.pT / 0.26 : g.pState === "heavy" ? g.pT / 0.46 : g.pState === "kick" ? g.pT / 0.3 : g.pState === "execute" ? g.pT / 0.7 : 1,
+                prog: g.pState === "light" ? g.pT / 0.34 : g.pState === "heavy" ? g.pT / 0.62 : g.pState === "kick" ? g.pT / 0.38 : g.pState === "execute" ? g.pT / 0.85 : 1,
                 crest: true, cape: "#8a2020", pteruges: true, weapon: "sword" }),
           });
         },
@@ -1868,48 +1870,51 @@ export default function ViaRomaBrawler() {
       const ch = CHARS[g.char] ?? CHARS.player;
       const hpMax = ch.hp;
       if (g.score > HI_SCORE) HI_SCORE = g.score;
-      const disp = '"Arial Black", "Arial Bold", sans-serif';
+      const disp = 'Cinzel, Georgia, serif';
       // translucent strip with bottom rule
       const hudGrad = ctx.createLinearGradient(0, 0, 0, 64);
-      hudGrad.addColorStop(0, "rgba(10,9,8,0.88)");
-      hudGrad.addColorStop(1, "rgba(10,9,8,0.55)");
+      hudGrad.addColorStop(0, "rgba(23,16,12,0.9)");
+      hudGrad.addColorStop(1, "rgba(23,16,12,0.55)");
       ctx.fillStyle = hudGrad;
       ctx.fillRect(0, 0, W, 64);
-      ctx.fillStyle = "rgba(224,176,80,0.35)";
-      ctx.fillRect(0, 63, W, 1);
-      // portrait with double frame
-      ctx.fillStyle = "#14100a";
-      ctx.fillRect(10, 7, 50, 50);
+      ctx.fillStyle = "rgba(163,22,33,0.65)";
+      ctx.fillRect(0, 63, W, 2);
+      // portrait medallion
       ctx.save();
       ctx.beginPath();
-      ctx.rect(10, 7, 50, 50);
+      ctx.arc(36, 33, 25, 0, Math.PI * 2);
       ctx.clip();
-      ctx.translate(35, 124);
+      ctx.fillStyle = "#1c110e";
+      ctx.fillRect(9, 6, 54, 54);
+      ctx.translate(36, 124);
       ctx.scale(0.42, 0.42);
       drawSprite(ctx, 0, 0, 1, g.char, { h: 200 });
       ctx.restore();
-      ctx.strokeStyle = "#e0b050";
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(10, 7, 50, 50);
-      ctx.strokeStyle = "rgba(224,176,80,0.35)";
-      ctx.strokeRect(14, 11, 42, 42);
+      ctx.strokeStyle = "#d7a93c";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(36, 33, 25, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "rgba(215,169,60,0.4)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(36, 33, 29, 0, Math.PI * 2); ctx.stroke();
       // name / rest / bars
       ctx.font = `900 15px ${disp}`;
-      ctx.fillStyle = "#e0b060";
+      ctx.fillStyle = "#f2e7c9";
       ctx.fillText(ch.name, 70, 22);
       ctx.font = "9px Georgia";
-      ctx.fillStyle = "#8a7a5a";
+      ctx.fillStyle = "#a08a68";
       ctx.fillText("R E S T   " + g.lives, 70 + ctx.measureText(ch.name).width + 24, 21);
       // health bar: thin, tracked, with tick marks
       const hbW = 200, hbX = 70, hbY = 29;
-      ctx.fillStyle = "rgba(0,0,0,0.55)";
+      ctx.fillStyle = "#d7a93c";
       ctx.fillRect(hbX - 2, hbY - 2, hbW + 4, 13);
-      ctx.fillStyle = "#221a12";
+      ctx.fillStyle = "rgba(0,0,0,0.55)";
+      ctx.fillRect(hbX - 1, hbY - 1, hbW + 2, 11);
+      ctx.fillStyle = "#2a1a15";
       ctx.fillRect(hbX, hbY, hbW, 9);
       const hpFrac = Math.max(0, g.php / hpMax);
       const hpGrad = ctx.createLinearGradient(hbX, 0, hbX + hbW, 0);
-      hpGrad.addColorStop(0, hpFrac > 0.3 ? "#2e8032" : "#8a1a1a");
-      hpGrad.addColorStop(1, hpFrac > 0.3 ? "#58c058" : "#e04040");
+      hpGrad.addColorStop(0, hpFrac > 0.3 ? "#7a0d14" : "#8a1a1a");
+      hpGrad.addColorStop(1, hpFrac > 0.3 ? "#c1121f" : "#e04040");
       ctx.fillStyle = hpGrad;
       ctx.fillRect(hbX, hbY, hbW * hpFrac, 9);
       ctx.strokeStyle = "rgba(0,0,0,0.4)";
@@ -1926,27 +1931,27 @@ export default function ViaRomaBrawler() {
       ctx.fillRect(fbX - 2, fbY - 1, fbW + 4, 8);
       for (let i = 0; i < 10; i++) {
         const seg = Math.max(0, Math.min(1, g.furyMeter / 10 - i));
-        ctx.fillStyle = seg > 0 ? (g.furyActive > 0 ? "#ff7030" : "#c05028") : "#221a12";
+        ctx.fillStyle = seg > 0 ? (g.furyActive > 0 ? "#e0a92e" : "#8a5a24") : "#2a1a15";
         ctx.fillRect(fbX + i * 20, fbY, 18, 5);
       }
       ctx.font = "9px Georgia";
-      ctx.fillStyle = g.furyActive > 0 ? "#ff7030" : "#8a7a5a";
+      ctx.fillStyle = g.furyActive > 0 ? "#e0a92e" : "#a08a68";
       ctx.fillText(g.furyActive > 0 ? "FURY " + g.furyActive.toFixed(1) + "s" : "FURY  [ I ]", 276, 52);
       if (g.weapon) {
         ctx.font = "9px Georgia";
-        ctx.fillStyle = "#e0b050";
+        ctx.fillStyle = "#d7a93c";
         ctx.fillText((g.weapon.kind === "club" ? "CLUB " : "KNIFE ") + g.weapon.dur, 70, 62);
       }
       // score (center)
       ctx.textAlign = "center";
       ctx.font = "9px Georgia";
-      ctx.fillStyle = "#8a7a5a";
+      ctx.fillStyle = "#a08a68";
       ctx.fillText("S C O R E", W / 2, 20);
       ctx.font = `900 17px ${disp}`;
-      ctx.fillStyle = "#e0b050";
+      ctx.fillStyle = "#d7a93c";
       ctx.fillText(String(g.score).padStart(7, "0"), W / 2, 38);
       ctx.font = "8px Georgia";
-      ctx.fillStyle = "#5a4a36";
+      ctx.fillStyle = "#6e5a44";
       ctx.fillText("H I   " + String(HI_SCORE).padStart(7, "0"), W / 2, 52);
       // combo counter
       if (g.combo >= 3 && g.comboT > 0) {
@@ -1962,12 +1967,12 @@ export default function ViaRomaBrawler() {
       // stage / area (right)
       ctx.textAlign = "right";
       ctx.font = `900 13px ${disp}`;
-      ctx.fillStyle = "#e0b050";
+      ctx.fillStyle = "#d7a93c";
       ctx.fillText(stg.name, W - 14, 24);
       ctx.font = "9px Georgia";
-      ctx.fillStyle = "#8a7a5a";
+      ctx.fillStyle = "#a08a68";
       ctx.fillText(stg.sub.toUpperCase() + "  ·  AREA " + Math.min(g.wave + 1, stg.waves.length) + "/" + stg.waves.length, W - 14, 42);
-      ctx.fillStyle = "#8a7a5a";
+      ctx.fillStyle = "#a08a68";
       ctx.fillText(CAMPAIGNS[stg.camp] + "  ·  " + DIFF[g.difficulty].label + (audioOn ? "" : "  ·  MUTED"), W - 14, 56);
       ctx.textAlign = "left";
 
@@ -1979,7 +1984,7 @@ export default function ViaRomaBrawler() {
         const gy = H / 2 - 60;
         ctx.save();
         ctx.globalAlpha = 0.35 + pulse * 0.65;
-        ctx.font = `900 26px "Arial Black", sans-serif`;
+        ctx.font = `900 26px Cinzel, Georgia, serif`;
         ctx.textAlign = "center";
         ctx.fillStyle = "#ffd040";
         ctx.strokeStyle = "rgba(0,0,0,0.55)";
@@ -2007,7 +2012,7 @@ export default function ViaRomaBrawler() {
         ctx.fillStyle = "rgba(10,8,6,0.6)";
         ctx.fillRect(W / 2 - 220, H - 34, 440, 22);
         ctx.font = "bold 11px Georgia";
-        ctx.fillStyle = "#e0c060";
+        ctx.fillStyle = "#d7a93c";
         ctx.fillText("VULTURIX, THE CARRION KING", W / 2 - 212, H - 20);
         drawHpBar(ctx, W / 2 - 60, H - 30, 270, 12, boss.hp / boss.maxHp, "#c02020");
       }
@@ -2015,9 +2020,9 @@ export default function ViaRomaBrawler() {
       // banner
       if (g.banner > 0) {
         ctx.globalAlpha = Math.min(1, g.banner * 2);
-        ctx.font = "bold 42px Georgia";
+        ctx.font = "900 42px Cinzel, Georgia, serif";
         ctx.textAlign = "center";
-        ctx.fillStyle = "#e0b050";
+        ctx.fillStyle = "#d7a93c";
         ctx.strokeStyle = "rgba(0,0,0,0.7)";
         ctx.lineWidth = 5;
         ctx.strokeText(g.bannerText, W / 2, 130);
@@ -2080,13 +2085,13 @@ export default function ViaRomaBrawler() {
 
   /* ---------- overlays ---------- */
 
-  const displayFont = { fontFamily: "'Arial Black', 'Arial Bold', system-ui, sans-serif" };
+  const displayFont = { fontFamily: "'Cinzel', Georgia, 'Times New Roman', serif", fontWeight: 900 };
   const Backdrop = ({ children, bg }: { children: React.ReactNode; bg?: string }) => (
-    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-[#0a0908]">
-      {bg && <img src={bg} alt="" className="absolute inset-0 w-full h-full object-cover opacity-30 scale-105" />}
-      <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(10,9,8,0.45) 0%, rgba(10,9,8,0.75) 55%, rgba(10,9,8,0.95) 100%)" }} />
-      <div className="absolute inset-x-0 top-0 h-px bg-[#e0b050]/30" />
-      <div className="absolute inset-x-0 bottom-0 h-px bg-[#e0b050]/30" />
+    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-[#17100c]">
+      {bg && <img src={bg} alt="" className="absolute inset-0 w-full h-full object-cover opacity-60 scale-105" />}
+      <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(23,16,12,0.35) 0%, rgba(23,16,12,0.62) 55%, rgba(23,16,12,0.92) 100%)" }} />
+      <div className="absolute inset-x-0 top-0 h-0.5 bg-[#a31621]/70" />
+      <div className="absolute inset-x-0 bottom-0 h-0.5 bg-[#a31621]/70" />
       <motion.div initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: "easeOut" }}
         className="relative z-10 w-full max-w-4xl py-8">
         {children}
@@ -2095,28 +2100,28 @@ export default function ViaRomaBrawler() {
   );
 
   const Kicker = ({ children }: { children: React.ReactNode }) => (
-    <p className="text-[11px] font-bold uppercase tracking-[0.5em] text-[#e0b050]/80 mb-3">{children}</p>
+    <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#d7a93c]/80 mb-3">{children}</p>
   );
 
   const GoldButton = ({ children, onClick, wide }: { children: React.ReactNode; onClick: () => void; wide?: boolean }) => (
     <button onClick={onClick}
-      className={`${wide ? "w-full" : ""} inline-flex items-center justify-center gap-3 border border-[#e0b050]/70 bg-[#e0b050]/5 text-[#e0b050] uppercase tracking-[0.3em] text-xs md:text-sm font-bold px-10 py-4 hover:bg-[#e0b050] hover:text-[#141008] transition-all duration-150 shadow-[0_0_30px_rgba(224,176,80,0.08)] hover:shadow-[0_0_40px_rgba(224,176,80,0.25)]`}>
+      className={`${wide ? "w-full" : ""} inline-flex items-center justify-center gap-3 border border-[#7a0d14] bg-[#a31621] text-[#f2e7c9] uppercase tracking-[0.18em] text-sm md:text-base font-bold px-10 py-4 hover:bg-[#c1121f] hover:border-[#c1121f] transition-all duration-150 shadow-[0_0_30px_rgba(163,22,33,0.25)] hover:shadow-[0_0_44px_rgba(193,18,31,0.45)]`}>
       {children}
     </button>
   );
 
   const GhostButton = ({ children, onClick }: { children: React.ReactNode; onClick: () => void }) => (
     <button onClick={onClick}
-      className="text-[11px] uppercase tracking-[0.3em] text-[#8a7a5a] hover:text-[#c9b896] transition-colors font-bold py-4 px-2">
+      className="text-[11px] uppercase tracking-[0.18em] text-[#a08a68] hover:text-[#e9dcc0] transition-colors font-bold py-4 px-2">
       {children}
     </button>
   );
 
   const StatBar = ({ label, frac }: { label: string; frac: number }) => (
     <div className="flex items-center gap-2">
-      <span className="w-12 text-[9px] font-bold uppercase tracking-[0.15em] text-[#8a7a5a]">{label}</span>
-      <div className="h-1.5 flex-1 bg-[#2a2016] overflow-hidden">
-        <div className="h-full bg-gradient-to-r from-[#8a6a2a] to-[#e0b050]" style={{ width: `${Math.round(frac * 100)}%` }} />
+      <span className="w-12 text-[9px] font-bold uppercase tracking-[0.15em] text-[#a08a68]">{label}</span>
+      <div className="h-1.5 flex-1 bg-[#332825] overflow-hidden">
+        <div className="h-full bg-gradient-to-r from-[#8a5a24] to-[#d7a93c]" style={{ width: `${Math.round(frac * 100)}%` }} />
       </div>
     </div>
   );
@@ -2126,16 +2131,16 @@ export default function ViaRomaBrawler() {
       <Backdrop bg={BG_IMGS.arena}>
         <div className="text-center mb-8">
           <Kicker>Choose your burden</Kicker>
-          <h1 className="text-4xl md:text-6xl font-black uppercase tracking-[0.1em] text-[#f0e6d2]" style={displayFont}>
-            SELECT <span style={{ color: "#e0b050" }}>DIFFICULTY</span>
+          <h1 className="text-4xl md:text-6xl font-black uppercase tracking-[0.1em] text-[#f2e7c9]" style={displayFont}>
+            SELECT <span style={{ color: "#d7a93c" }}>DIFFICULTY</span>
           </h1>
-          <p className="text-xs italic text-[#8a7a5a] mt-3 tracking-wide">The road north is the same. What waits on it is not.</p>
+          <p className="text-xs italic text-[#a08a68] mt-3 tracking-wide">The road north is the same. What waits on it is not.</p>
         </div>
         <div className="grid md:grid-cols-3 gap-4">
           {(Object.keys(DIFF) as Diff[]).map((d, idx) => (
             <motion.button key={d}
               initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + idx * 0.09, duration: 0.35 }}
-              className="group bg-[#141008]/80 border border-[#3a2e1e] hover:border-[#e0b050] text-left p-5 backdrop-blur-sm transition-colors"
+              className="group bg-[#1c110e]/80 border border-[#4b322b] hover:border-[#a31621] text-left p-5 backdrop-blur-sm transition-colors"
               onClick={() => {
                 sfx("select"); startMusic();
                 const g = gRef.current;
@@ -2143,9 +2148,9 @@ export default function ViaRomaBrawler() {
                 g.lives = DIFF[d].lives;
                 setUi({ ...ui, status: "select" });
               }}>
-              <h3 className="text-2xl font-black uppercase tracking-wider text-[#e0b050] mb-2" style={displayFont}>{DIFF[d].label}</h3>
-              <p className="text-xs text-[#c9b896] leading-relaxed min-h-[3rem]">{DIFF[d].desc}</p>
-              <div className="space-y-1.5 pt-3 mt-2 border-t border-[#2a2016]">
+              <h3 className="text-2xl font-black uppercase tracking-wider text-[#d7a93c] mb-2" style={displayFont}>{DIFF[d].label}</h3>
+              <p className="text-xs text-[#e9dcc0] leading-relaxed min-h-[3rem]">{DIFF[d].desc}</p>
+              <div className="space-y-1.5 pt-3 mt-2 border-t border-[#332825]">
                 <StatBar label="Foe HP" frac={DIFF[d].enemyHp / 1.3} />
                 <StatBar label="Foe Dmg" frac={DIFF[d].enemyDmg / 1.6} />
                 <StatBar label="Lives" frac={DIFF[d].lives / 3} />
@@ -2162,16 +2167,16 @@ export default function ViaRomaBrawler() {
       <Backdrop bg={BG_IMGS.arena}>
         <div className="text-center mb-8">
           <Kicker>Chapter 0 · The Road North</Kicker>
-          <h1 className="text-4xl md:text-6xl font-black uppercase tracking-[0.1em] text-[#f0e6d2]" style={displayFont}>
-            SELECT YOUR <span style={{ color: "#e0b050" }}>FIGHTER</span>
+          <h1 className="text-4xl md:text-6xl font-black uppercase tracking-[0.1em] text-[#f2e7c9]" style={displayFont}>
+            SELECT YOUR <span style={{ color: "#d7a93c" }}>FIGHTER</span>
           </h1>
-          <p className="text-xs italic text-[#8a7a5a] mt-3 tracking-wide">Three fugitives. One road north. No pardons.</p>
+          <p className="text-xs italic text-[#a08a68] mt-3 tracking-wide">Three fugitives. One road north. No pardons.</p>
         </div>
         <div className="grid md:grid-cols-3 gap-4">
           {Object.entries(CHARS).map(([key, c], idx) => (
             <motion.button key={key}
               initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + idx * 0.09, duration: 0.35 }}
-              className="group bg-[#141008]/80 border border-[#3a2e1e] hover:border-[#e0b050] text-left overflow-hidden backdrop-blur-sm transition-colors"
+              className="group bg-[#1c110e]/80 border border-[#4b322b] hover:border-[#a31621] text-left overflow-hidden backdrop-blur-sm transition-colors"
               onClick={() => {
                 sfx("select"); startMusic();
                 const g = newGame(0);
@@ -2186,13 +2191,13 @@ export default function ViaRomaBrawler() {
               }}>
               <div className="relative">
                 <FighterBust charKey={key} />
-                <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(10,9,8,0.95), transparent 55%)" }} />
+                <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(23,16,12,0.95), transparent 55%)" }} />
               </div>
               <div className="p-4 pt-2 space-y-2 relative">
-                <h3 className="text-2xl font-black uppercase tracking-wider text-[#e0b050]" style={displayFont}>{c.name}</h3>
-                <p className="text-[10px] uppercase tracking-[0.25em] text-[#8a7a5a] -mt-1">{c.latin}</p>
-                <p className="text-xs text-[#c9b896] leading-relaxed min-h-[3rem]">{c.desc}</p>
-                <div className="space-y-1.5 pt-1 border-t border-[#2a2016]">
+                <h3 className="text-2xl font-black uppercase tracking-wider text-[#d7a93c]" style={displayFont}>{c.name}</h3>
+                <p className="text-[10px] uppercase tracking-[0.15em] text-[#a08a68] -mt-1">{c.latin}</p>
+                <p className="text-xs text-[#e9dcc0] leading-relaxed min-h-[3rem]">{c.desc}</p>
+                <div className="space-y-1.5 pt-1 border-t border-[#332825]">
                   <StatBar label="Vita" frac={c.hp / 120} />
                   <StatBar label="Speed" frac={c.spd / 1.25} />
                   <StatBar label="Power" frac={c.dmg / 1.45} />
@@ -2214,14 +2219,14 @@ export default function ViaRomaBrawler() {
         <motion.img key={slide.img} src={INTRO_IMGS[slide.img]} alt=""
           initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }}
           className="absolute inset-0 w-full h-full object-cover" />
-        <div className="absolute inset-0" style={{ background: "linear-gradient(to right, rgba(10,9,8,0.88) 0%, rgba(10,9,8,0.25) 60%, rgba(10,9,8,0.3) 100%)" }} />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(to right, rgba(23,16,12,0.88) 0%, rgba(23,16,12,0.25) 60%, rgba(23,16,12,0.3) 100%)" }} />
         <motion.div initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }}
           className="relative z-10 w-full max-w-2xl">
           <Kicker>{ui.status === "campIntro" ? "Campaign" : "Prologue"} · {introSlide + 1} of {slides.length}</Kicker>
-          <h2 className="text-3xl md:text-5xl font-black uppercase tracking-wide text-[#f0e6d2] mb-5 leading-tight" style={displayFont}>
+          <h2 className="text-3xl md:text-5xl font-black uppercase tracking-wide text-[#f2e7c9] mb-5 leading-tight" style={displayFont}>
             {slide.title}
           </h2>
-          <p className="text-sm md:text-base leading-relaxed text-[#c9b896] max-w-lg border-l-2 border-[#e0b050]/60 pl-5 mb-8">
+          <p className="text-sm md:text-base leading-relaxed text-[#e9dcc0] max-w-lg border-l-2 border-[#d7a93c]/60 pl-5 mb-8">
             {slide.text}
           </p>
           <div className="flex items-center gap-6">
@@ -2232,7 +2237,7 @@ export default function ViaRomaBrawler() {
           </div>
           <div className="flex gap-2 mt-8">
             {slides.map((_, i) => (
-              <div key={i} className={`h-1 w-8 ${i <= introSlide ? "bg-[#e0b050]" : "bg-[#3a2e1e]"}`} />
+              <div key={i} className={`h-1 w-8 ${i <= introSlide ? "bg-[#d7a93c]" : "bg-[#4b322b]"}`} />
             ))}
           </div>
         </motion.div>
@@ -2245,20 +2250,20 @@ export default function ViaRomaBrawler() {
       <Backdrop bg={ui.status === "title" ? INTRO_IMGS.frontier : undefined}>
         {ui.status === "title" ? (
           <div className="text-center flex flex-col items-center">
-            <Kicker>A Roman Beat 'em Up</Kicker>
-            <h1 className="text-6xl md:text-8xl font-black uppercase leading-none tracking-tight" style={displayFont}>
-              <span className="block" style={{ background: "linear-gradient(180deg, #f5e2b0 20%, #e0b050 55%, #8a5a1a 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>VIA ROMA</span>
+            <Kicker>Steel · Blood · No Pardons</Kicker>
+            <h1 className="text-6xl md:text-8xl font-black uppercase leading-none tracking-tight" style={{ ...displayFont, color: "#f2e7c9", textShadow: "0 4px 24px rgba(0,0,0,0.8)" }}>
+              VIA ROMA
             </h1>
-            <p className="text-xs md:text-sm font-bold uppercase tracking-[0.6em] text-[#c9b896] mt-4 mb-2">Steel of the Legions</p>
-            <div className="w-24 h-px bg-[#e0b050]/50 my-6" />
-            <p className="text-xs md:text-sm text-[#8a7a5a] italic max-w-md mx-auto leading-relaxed mb-8">
-              A disgraced soldier, a bounty on his head, and five brutal fights between Rome and the warlord who waits at the Rhine.
+            <p className="text-sm md:text-base font-bold uppercase tracking-[0.18em] text-[#d7a93c] mt-4 mb-2" style={displayFont}>Steel of the Legions</p>
+            <div className="w-32 h-0.5 bg-[#a31621] my-6" />
+            <p className="text-xs md:text-sm text-[#a08a68] italic max-w-md mx-auto leading-relaxed mb-8">
+              A disgraced soldier, a bounty on his head, and nine brutal fights between Rome and the warlord who waits in the snow.
             </p>
             <GoldButton onClick={() => { sfx("select"); startMusic(); setUi({ ...ui, status: "difficulty" }); }}>Begin the campaign</GoldButton>
-            <p className="text-[10px] uppercase tracking-[0.25em] text-[#5a4a36] mt-10">
+            <p className="text-[10px] uppercase tracking-[0.15em] text-[#6e5a44] mt-10">
               A / D move · W / S depth · J light · K heavy · L kick · Space jump · Shift parry · E dash · I fury · U execute
             </p>
-            <p className="text-[10px] uppercase tracking-[0.25em] text-[#5a4a36] mt-3">
+            <p className="text-[10px] uppercase tracking-[0.15em] text-[#6e5a44] mt-3">
               Keyboard + Xbox controller · M toggles sound
             </p>
             <GhostButton onClick={toggleMute}>{muted ? "Sound off — click to unmute" : "Sound on — click to mute"}</GhostButton>
@@ -2266,11 +2271,11 @@ export default function ViaRomaBrawler() {
         ) : (
           <div className="md:pl-10">
             <Kicker>{CAMPAIGNS[STAGES[gRef.current.stage].camp]} · {gRef.current.cleared.length} cleared · {DIFF[gRef.current.difficulty].label}</Kicker>
-            <h2 className="text-4xl md:text-6xl font-black uppercase leading-none tracking-tight text-[#f0e6d2] mb-3" style={displayFont}>
+            <h2 className="text-4xl md:text-6xl font-black uppercase leading-none tracking-tight text-[#f2e7c9] mb-3" style={displayFont}>
               {ui.name.replace("· ", "").replace(" ·", " ")}
             </h2>
-            <p className="text-xs uppercase tracking-[0.35em] text-[#8a7a5a] mb-6">{ui.sub}</p>
-            <p className="text-sm md:text-base leading-relaxed text-[#c9b896] max-w-lg border-l-2 border-[#e0b050]/60 pl-5 mb-8">
+            <p className="text-xs uppercase tracking-[0.12em] text-[#a08a68] mb-6">{ui.sub}</p>
+            <p className="text-sm md:text-base leading-relaxed text-[#e9dcc0] max-w-lg border-l-2 border-[#d7a93c]/60 pl-5 mb-8">
               {ui.story}
             </p>
             <GoldButton onClick={startStage}>Fight</GoldButton>
@@ -2284,18 +2289,18 @@ export default function ViaRomaBrawler() {
     const cleared = gRef.current.cleared;
     const unlocked = (id: string) => id === "arena" || Object.entries(LEVEL_EDGES).some(([from, tos]) => tos.includes(id) && cleared.includes(from));
     const edgeState = (from: string, to: string) => {
-      if (cleared.includes(from) && cleared.includes(to)) return "#e0b050";
-      if (cleared.includes(from) && unlocked(to)) return "#e0b05055";
-      return "#2a2016";
+      if (cleared.includes(from) && cleared.includes(to)) return "#d7a93c";
+      if (cleared.includes(from) && unlocked(to)) return "#d7a93c55";
+      return "#332825";
     };
     return (
       <Backdrop bg={BG_IMGS.forest}>
         <div className="text-center mb-4">
           <Kicker>{cleared.length} of {STAGES.length} stages cleared · {DIFF[gRef.current.difficulty].label}</Kicker>
-          <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-[#f0e6d2]" style={displayFont}>
-            THE ROAD <span style={{ color: "#e0b050" }}>NORTH</span>
+          <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-[#f2e7c9]" style={displayFont}>
+            THE ROAD <span style={{ color: "#d7a93c" }}>NORTH</span>
           </h2>
-          <p className="text-xs italic text-[#8a7a5a] mt-2">Every road has its own enemies. Choose yours.</p>
+          <p className="text-xs italic text-[#a08a68] mt-2">Every road north is paved with someone's dead. Choose yours.</p>
         </div>
         <div className="relative">
           <svg viewBox="0 0 1000 500" className="w-full max-h-[52vh] mx-auto block">
@@ -2317,23 +2322,23 @@ export default function ViaRomaBrawler() {
                 <g key={st.id} className={open && !done ? "cursor-pointer" : ""}
                   onClick={() => { if (open && !done) selectStage(st.id); }}>
                   {open && !done && (
-                    <circle cx={x} cy={y} r={34} fill="none" stroke="#e0b050" strokeWidth={1.5} opacity={0.5}>
+                    <circle cx={x} cy={y} r={34} fill="none" stroke="#d7a93c" strokeWidth={1.5} opacity={0.5}>
                       <animate attributeName="r" values="30;38;30" dur="2s" repeatCount="indefinite" />
                     </circle>
                   )}
                   <circle cx={x} cy={y} r={30}
-                    fill={done ? "#e0b050" : open ? "#141008" : "#0d0b08"}
-                    stroke={done ? "#f5e2b0" : open ? "#e0b050" : "#3a2e1e"}
+                    fill={done ? "#d7a93c" : open ? "#1c110e" : "#17100c"}
+                    stroke={done ? "#f2e7c9" : open ? "#d7a93c" : "#4b322b"}
                     strokeWidth={open ? 3 : 2} />
-                  <text x={x} y={y + 5} textAnchor="middle" fontSize="13" fill={done ? "#141008" : open ? "#e0b050" : "#5a4a36"}
-                    style={{ fontWeight: 900, fontFamily: "'Arial Black', sans-serif" }}>
+                  <text x={x} y={y + 5} textAnchor="middle" fontSize="13" fill={done ? "#1c110e" : open ? "#d7a93c" : "#6e5a44"}
+                    style={{ fontWeight: 900, fontFamily: "Cinzel, Georgia, serif" }}>
                     {done ? "✓" : st.id === "boss" ? "☠" : st.name.split(" · ")[0]}
                   </text>
-                  <text x={x} y={y - 44} textAnchor="middle" fontSize="13" fill={done ? "#8a7a5a" : open ? "#f0e6d2" : "#4a3e2e"}
+                  <text x={x} y={y - 44} textAnchor="middle" fontSize="13" fill={done ? "#a08a68" : open ? "#f2e7c9" : "#6e5a44"}
                     style={{ fontWeight: "bold", letterSpacing: "0.2em" }}>
                     {st.name.replace(/^[IVX]+ · /, "")}
                   </text>
-                  <text x={x} y={y + 52} textAnchor="middle" fontSize="10" fill={done ? "#5a4a36" : "#8a7a5a"} style={{ letterSpacing: "0.15em" }}>
+                  <text x={x} y={y + 52} textAnchor="middle" fontSize="10" fill={done ? "#6e5a44" : "#a08a68"} style={{ letterSpacing: "0.15em" }}>
                     {done ? "CLEARED" : open ? "OPEN" : "LOCKED"}
                   </text>
                 </g>
@@ -2342,7 +2347,7 @@ export default function ViaRomaBrawler() {
           </svg>
         </div>
         <div className="text-center mt-4">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-[#5a4a36]">Click an open node to march there</p>
+          <p className="text-[10px] uppercase tracking-[0.18em] text-[#6e5a44]">Click an open node to march there</p>
         </div>
       </Backdrop>
     );
@@ -2354,16 +2359,16 @@ export default function ViaRomaBrawler() {
         <div className="text-center flex flex-col items-center">
           <Kicker>Chapter {gRef.current.stage + 1} Survived</Kicker>
           <h2 className="text-5xl md:text-7xl font-black uppercase tracking-tight" style={displayFont}>
-            <span style={{ background: "linear-gradient(180deg, #f5e2b0, #e0b050 60%, #8a5a1a)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>STAGE CLEARED</span>
+            <span style={{ color: "#d7a93c", textShadow: "0 4px 24px rgba(0,0,0,0.8)" }}>STAGE CLEARED</span>
           </h2>
           <div className="flex gap-10 my-8 text-center">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.3em] text-[#8a7a5a] mb-1">Score</p>
-              <p className="text-2xl font-black text-[#e0b050]" style={displayFont}>{String(gRef.current.score).padStart(7, "0")}</p>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-[#a08a68] mb-1">Score</p>
+              <p className="text-2xl font-black text-[#d7a93c]" style={displayFont}>{String(gRef.current.score).padStart(7, "0")}</p>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-[0.3em] text-[#8a7a5a] mb-1">Lives left</p>
-              <p className="text-2xl font-black text-[#e0b050]" style={displayFont}>{gRef.current.lives}</p>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-[#a08a68] mb-1">Lives left</p>
+              <p className="text-2xl font-black text-[#d7a93c]" style={displayFont}>{gRef.current.lives}</p>
             </div>
           </div>
           <GoldButton onClick={() => setUi({ ...ui, status: "map" })}>Open the map</GoldButton>
@@ -2378,17 +2383,17 @@ export default function ViaRomaBrawler() {
       <Backdrop bg={won ? BG_IMGS.snow : BG_IMGS.arena}>
         <div className="text-center flex flex-col items-center">
           <Kicker>{won ? "The Eagle Restored" : "The Road Wins"}</Kicker>
-          <h2 className={`text-5xl md:text-7xl font-black uppercase tracking-tight mb-6 ${won ? "" : ""}`} style={{ ...displayFont, color: won ? "#e0b050" : "#c04040" }}>
+          <h2 className={`text-5xl md:text-7xl font-black uppercase tracking-tight mb-6 ${won ? "" : ""}`} style={{ ...displayFont, color: won ? "#d7a93c" : "#c1121f" }}>
             {won ? "ROMA VICTRIX" : "YOU HAVE FALLEN"}
           </h2>
-          <p className="text-sm md:text-base italic text-[#c9b896] max-w-md mx-auto leading-relaxed mb-8">
+          <p className="text-sm md:text-base italic text-[#e9dcc0] max-w-md mx-auto leading-relaxed mb-8">
             {won
-              ? "Vulturix falls before the gate. The eagle is retaken, the tribes scatter, and your name will be carved in stone."
-              : "You fall among the wine-dark sand. The crowd falls silent, then roars. A gladiator's end is still an end."}
+              ? "Vulturix falls before the gate, and the crows divide what he was wearing. The eagles are retaken. Rome will never know your name — the north will not forget it."
+              : "You fall, and the road north keeps what it kills. Somewhere behind you, a magistrate sleeps a little safer. The crows are patient."}
           </p>
-          <div className="w-48 h-px bg-[#e0b050]/40 mb-4" />
-          <p className="text-[10px] uppercase tracking-[0.3em] text-[#8a7a5a] mb-1">Final Score</p>
-          <p className="text-3xl font-black text-[#e0b050] mb-8" style={displayFont}>{String(gRef.current.score).padStart(7, "0")}</p>
+          <div className="w-48 h-px bg-[#d7a93c]/40 mb-4" />
+          <p className="text-[10px] uppercase tracking-[0.18em] text-[#a08a68] mb-1">Final Score</p>
+          <p className="text-3xl font-black text-[#d7a93c] mb-8" style={displayFont}>{String(gRef.current.score).padStart(7, "0")}</p>
           <GoldButton onClick={restartAll}>{won ? "Fight again" : "Try again"}</GoldButton>
         </div>
       </Backdrop>
@@ -2398,46 +2403,42 @@ export default function ViaRomaBrawler() {
   /* play screen: arcade cabinet presentation */
   return (
     <div className="min-h-screen flex items-center justify-center p-2 md:p-6 relative overflow-hidden"
-      style={{ backgroundImage: "radial-gradient(circle at 50% 0%, #1a140e, #0d0a08)" }}>
+      style={{ backgroundImage: "radial-gradient(circle at 50% 0%, #241611, #17100c)" }}>
       <div className="w-full max-w-[1060px]">
         {/* cabinet header */}
         <div className="flex items-center justify-between px-4 pb-3">
           <div className="flex items-baseline gap-3">
-            <span className="text-lg font-black uppercase tracking-[0.2em]" style={{ color: "#e0b050", fontFamily: "'Arial Black', sans-serif" }}>VIA ROMA</span>
-            <span className="text-[10px] uppercase tracking-[0.4em] text-[#5a4a36] hidden sm:inline">Steel of the Legions</span>
+            <span className="text-lg font-black uppercase tracking-[0.12em]" style={{ color: "#d7a93c", fontFamily: "Cinzel, Georgia, serif" }}>VIA ROMA</span>
+            <span className="text-[10px] uppercase tracking-[0.12em] text-[#6e5a44] hidden sm:inline">Steel of the Legions</span>
           </div>
           <div className="flex gap-2 items-center">
             {[
               ["A/D", "move"], ["W/S", "depth"], ["SPC", "jump"], ["J", "light"], ["K", "heavy"], ["L", "kick"], ["SHFT", "parry"], ["E", "dash"], ["I", "fury"], ["U", "execute"],
             ].map(([key, label]) => (
-              <span key={key} className="text-[9px] uppercase tracking-wider text-[#8a7a5a] hidden md:inline">
-                <b className="text-[#c9b896]">{key}</b> {label}
+              <span key={key} className="text-[9px] uppercase tracking-wider text-[#a08a68] hidden md:inline">
+                <b className="text-[#e9dcc0]">{key}</b> {label}
               </span>
             ))}
           </div>
         </div>
         {/* bezel */}
-        <div className="rounded-xl p-2 md:p-3"
+        <div className="p-1"
           style={{
-            background: "linear-gradient(180deg, #241c12, #14100a)",
-            border: "1px solid #4a3a26",
-            boxShadow: "0 0 60px rgba(224,176,80,0.06), 0 24px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,220,150,0.06)",
+            background: "#0f0a07",
+            border: "1px solid #4b322b",
+            boxShadow: "0 0 50px rgba(163,22,33,0.12), 0 24px 60px rgba(0,0,0,0.7)",
           }}>
-          <div className="relative rounded-lg overflow-hidden" style={{ border: "1px solid #3a2e1e" }}>
+          <div className="relative overflow-hidden" style={{ border: "1px solid #332825" }}>
             <canvas ref={canvasRef} width={W} height={H} className="w-full block" style={{ imageRendering: "auto" }} />
-            {/* CRT scanlines */}
             <div className="absolute inset-0 pointer-events-none"
-              style={{ background: "repeating-linear-gradient(0deg, rgba(0,0,0,0.09) 0px, rgba(0,0,0,0.09) 1px, transparent 1px, transparent 3px)" }} />
-            {/* screen edge shading */}
-            <div className="absolute inset-0 pointer-events-none"
-              style={{ boxShadow: "inset 0 0 80px rgba(0,0,0,0.45)" }} />
+              style={{ boxShadow: "inset 0 0 100px rgba(0,0,0,0.55)" }} />
           </div>
         </div>
         {/* cabinet footer */}
         <div className="flex items-center justify-between px-4 pt-3">
-          <span className="text-[9px] uppercase tracking-[0.3em] text-[#5a4a36]">Chapter {gRef.current.stage + 1} · {STAGES[gRef.current.stage].sub}</span>
-          <span className="text-[9px] uppercase tracking-[0.3em] text-[#5a4a36]">
-            {DIFF[gRef.current.difficulty].label} · <button className="hover:text-[#c9b896]" onClick={toggleMute}>{muted ? "SOUND OFF" : "SOUND ON"}</button> · S.P.Q.R.
+          <span className="text-[9px] uppercase tracking-[0.18em] text-[#6e5a44]">Chapter {gRef.current.stage + 1} · {STAGES[gRef.current.stage].sub}</span>
+          <span className="text-[9px] uppercase tracking-[0.18em] text-[#6e5a44]">
+            {DIFF[gRef.current.difficulty].label} · <button className="hover:text-[#e9dcc0]" onClick={toggleMute}>{muted ? "SOUND OFF" : "SOUND ON"}</button> · S.P.Q.R.
           </span>
         </div>
       </div>
