@@ -199,7 +199,11 @@ Animation emphasis: disciplined shield advancement, precise gladius strikes, sho
 
 > Extra fingers, extra limbs, changing face, changing hair, changing armor, inconsistent weapon, different body proportions between frames, cropped feet, cropped hair, cropped weapon, front view, left-facing character, background scenery, rocks, floor, cast shadow, text, letters, logo, watermark, border, duplicate character, blurry low-detail clothing, flat stick-figure anatomy.
 
-## 8. Required pilot before mass production
+## 8. Current cleaned reference
+
+Valeria’s approved dual-sword reference is installed at `art/auxilia/idle.png`. The green screen, rock base, platform badges, and watermark have been removed. Use this cleaned image as the visual reference for every Valeria animation frame; do not redesign her face, hair, costume, or weapons.
+
+## 9. Required pilot before mass production
 
 Before generating all 707 frames, upload a ZIP containing only:
 
