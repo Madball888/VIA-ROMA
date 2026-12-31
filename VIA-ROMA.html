@@ -290,6 +290,7 @@ const bloodBurst = (g: GS, x: number, y: number, n: number, color = "#c02020") =
 /* ---------------- AI-painted sprites (transparent PNG, data URIs) ---------------- */
 
 const SPRITES: Record<string, string> = {};
+const SPRITE_FRAMES: Record<string, Record<string, string[]>> = {};
 
 
 
@@ -402,15 +403,78 @@ const CHARS: Record<string, { name: string; latin: string; hp: number; spd: numb
   auxilia: { name: "VALERIA", latin: "The Wolf of Campania", hp: 85, spd: 1.25, dmg: 0.8, desc: "They sold her family to the games for a debt her father could not pay. She came back with two knives and a wolf's patience. The debt is still open." },
 };
 
-const IMG_CACHE: Record<string, HTMLImageElement> = {};
-const getImg = (key: string): HTMLImageElement | null => {
-  if (!SPRITES[key]) return null;
-  if (!IMG_CACHE[key]) {
-    const im = new Image();
-    im.src = SPRITES[key];
-    IMG_CACHE[key] = im;
+type SpriteImage = { img: HTMLImageElement; ready: boolean; failed: boolean; keyed: HTMLCanvasElement | null };
+
+const IMG_CACHE: Record<string, SpriteImage> = {};
+
+const loadSpriteImage = (src: string): SpriteImage => {
+  const cached = IMG_CACHE[src];
+  if (cached) return cached;
+  const entry: SpriteImage = { img: new Image(), ready: false, failed: false, keyed: null };
+  IMG_CACHE[src] = entry;
+  entry.img.onload = () => {
+    entry.ready = true;
+    try {
+      const w = entry.img.naturalWidth, h = entry.img.naturalHeight;
+      const cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      const c2 = cv.getContext("2d");
+      if (!c2 || !w || !h) return;
+      c2.drawImage(entry.img, 0, 0);
+      const data = c2.getImageData(0, 0, w, h);
+      const d = data.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const isGreen = g > 140 && r < 110 && b < 110 && g > r * 1.6 && g > b * 1.6;
+        const isBlack = r < 24 && g < 24 && b < 24;
+        if (isGreen || isBlack) d[i + 3] = 0;
+      }
+      c2.putImageData(data, 0, 0);
+      entry.keyed = cv;
+    } catch { entry.keyed = null; }
+  };
+  entry.img.onerror = () => { entry.failed = true; };
+  entry.img.src = src;
+  return entry;
+};
+
+const pickAnim = (opts: SpriteOpts): { anim: string; frame: number } => {
+  const st = opts.state ?? "idle";
+  const prog = opts.prog ?? 1;
+  if ((opts.dead ?? 0) > 0) return { anim: "dead", frame: 0 };
+  if (st === "stunned") return { anim: "stunned", frame: 0 };
+  if (st === "hurt") return { anim: "hurt", frame: 0 };
+  if (st === "parry") return { anim: "parry", frame: 0 };
+  if (st === "dash") return { anim: "dash", frame: 0 };
+  if (st === "recover") return { anim: "recover", frame: 0 };
+  if (st === "windup") {
+    if (prog > 0.85) return { anim: "strike", frame: 0 };
+    return { anim: "windup", frame: prog > 0.45 ? 2 : 1 };
   }
-  return IMG_CACHE[key];
+  if (st === "light") return { anim: "light", frame: prog < 0.35 ? 1 : prog < 0.7 ? 2 : 3 };
+  if (st === "heavy") return { anim: "heavy", frame: prog < 0.35 ? 1 : prog < 0.7 ? 2 : 3 };
+  if (st === "kick") return { anim: "kick", frame: prog < 0.3 ? 1 : prog < 0.65 ? 2 : 3 };
+  if (st === "execute") return { anim: "execute", frame: prog < 0.45 ? 1 : prog < 0.7 ? 2 : 3 };
+  if (st === "special") return { anim: "special", frame: prog < 0.5 ? 1 : 2 };
+  if ((opts.air ?? 0) > 8) return { anim: "jump", frame: 0 };
+  if (opts.animate && (opts.walk ?? 0) !== 0) {
+    const w = opts.walk ?? 0;
+    const phase = ((w / (Math.PI * 2)) % 1 + 1) % 1;
+    return { anim: "walk", frame: 1 + (Math.floor(phase * 4) % 4) };
+  }
+  return { anim: "idle", frame: 0 };
+};
+
+const getFrameEntry = (key: string, anim: string, frame: number): SpriteImage | null => {
+  const byAnim = SPRITE_FRAMES[key];
+  const frames = byAnim ? byAnim[anim] : undefined;
+  if (frames && frames.length > 0) {
+    const idx = frame > 0 ? Math.min(frame - 1, frames.length - 1) : 0;
+    return loadSpriteImage(frames[idx]);
+  }
+  if (SPRITES[key]) return loadSpriteImage(SPRITES[key]);
+  const suffix = frame > 0 ? `_${frame}` : "";
+  return loadSpriteImage(`art/${key}/${anim}${suffix}.png`);
 };
 
 const spriteH = (k: string) => (k === "boss" ? 255 : k === "brute" ? 225 : k === "guard" ? 195 : 185);
@@ -1111,13 +1175,16 @@ const drawSprite = (
   c2.clearRect(0, 0, w, h);
   c2.save();
   c2.translate(w / 2, h * 0.94);
-  const img = getImg(key);
-  if (img && img.complete && img.naturalWidth > 0) {
+  const picked = pickAnim(opts);
+  const entry = getFrameEntry(key, picked.anim, picked.frame);
+  const pic = entry && entry.ready && !entry.failed ? (entry.keyed ?? entry.img) : null;
+  const pw = pic ? ((pic as any).naturalWidth || (pic as any).width || 0) : 0;
+  const ph = pic ? ((pic as any).naturalHeight || (pic as any).height || 0) : 0;
+  if (pic && pw > 0 && ph > 0) {
     const ih = Hh * 1.12;
-    const iw = ih * (img.naturalWidth / img.naturalHeight);
+    const iw = ih * (pw / ph);
     c2.scale(facing, 1);
-    if ((opts.dead ?? 0) > 0) c2.rotate(Math.min(1, opts.dead ?? 0) * 1.45);
-    c2.drawImage(img, -iw / 2, -ih, iw, ih);
+    c2.drawImage(pic, -iw / 2, -ih, iw, ih);
   } else {
     drawSpriteRaw(c2, 0, 0, facing, key, opts);
   }

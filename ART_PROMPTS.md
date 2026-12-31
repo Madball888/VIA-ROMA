@@ -143,3 +143,11 @@ The boss uses the same list; keep him noticeably larger in frame than the other 
 3. **Full set:** everything in the tables above, including kick, parry, dash, execute, special, jump, windup/strike/recover and stunned.
 
 Send the images in batches (one character at a time works best) and I will integrate each batch into the game and push it to the pull request.
+
+## 5. Engine support (already implemented)
+
+- **Drop-in folder:** the game automatically tries `art/<character>/<animation>[_<frame>].png` next to the HTML file. Missing frames fall back to the procedural fighter, so partial sets work.
+- **Single-file embedding:** run `python3 tools/embed_art.py` (requires `pip install pillow`) to key out green/black backgrounds, trim and re-anchor each image feet-bottom-center, and bake every frame into `VIA-ROMA.html` as data URIs — the game stays one standalone file.
+- **Runtime background keying** also happens in the browser for folder-loaded images (green/black made transparent); if the browser blocks pixel access for local files, use the embed script instead.
+- **Animation mapping:** idle, walk (4 frames), light/heavy/kick/execute (3), special (2), jump, hurt, parry, dash, stunned, dead for players; idle, walk, windup (2), strike, recover, stunned, dead for enemies. Frames switch with attack progress and walk phase.
+- Static single images per character (the old `SPRITES` entries) still work and apply to every state.
