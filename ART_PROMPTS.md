@@ -85,6 +85,62 @@ black fur over bare chest, tarnished gold torc, tattered dark red cape, holding 
 huge double-handed axe, old battle scars, crown of small bird skulls on the belt
 ```
 
+**archer — Roman auxiliary skirmisher**
+```
+A Roman auxiliary archer, short beard, rounded bronze helmet, quiver full of arrows
+on his back, tattered light tunic over scale armor, purple cloak, leather bracers
+and laced boots, holding a recurved bow in one hand and an arrow in the other
+```
+
+**spearman — Roman foot soldier**
+```
+A Roman spearman, bronze helmet with cheek guards, chainmail shirt over a dark red
+tunic, round oval shield with a central boss on the left arm, long wooden spear
+held upright in the right hand, laced military boots
+```
+
+**germanic — Germanic warrior**
+```
+A tall blond Germanic warrior, bare muscular chest with war paint, long blond hair
+and beard, fur pelt over one shoulder, leather belt with iron buckle, holding a
+heavy bearded battle axe, fierce expression
+```
+
+**celtic — Gallic / Celtic warrior**
+```
+A Gallic Celtic warrior, long reddish hair and mustache, green and brown checked
+trousers, bare torso with spiral tattoos, oval wooden shield with bronze boss,
+iron long sword, bronze torc around the neck
+```
+
+**dacian — Dacian warrior**
+```
+A Dacian warrior, dark hair and beard, wearing a wolf-head cap, purple tunic with
+scale armor, large curved falx sword in one hand, round shield with geometric
+bronze decorations on the other arm
+```
+
+**pict — Briton / Pictish warrior**
+```
+A Pictish warrior from the northern tribes, wild ginger hair, blue woad war paint
+covering face and torso, simple dark trousers, bare feet or rough boots, holding a
+long spear and a small round shield, painted spiral patterns on the shield
+```
+
+**sarmatian — Sarmatian cavalry warrior**
+```
+A Sarmatian heavy cavalryman riding a large dark horse, scale armor, pointed
+leather cap, long lance held upright, flowing red cloak, horse wearing a simple
+leather chamfron, full body including horse visible
+```
+
+**numidian — Numidian light cavalryman**
+```
+A Numidian light horseman riding a small agile tan horse, dark skin, short curly
+hair, light linen tunic, no armor, holding two javelins, small round leather
+shield on the back, full body including horse visible
+```
+
 ---
 
 ## 2. Player animations (player, gladiator, auxilia)
@@ -119,7 +175,7 @@ For KAESO replace "gladius" with "spade", for VALERIA with "knives".
 | `stunned.png` | Staggered: knees buckled, head lolling to one side, arms hanging loose, dazed expression, stars optional (no text) |
 | `dead.png` | Dead: lying on the back on the ground, seen from the side, arms spread, legs bent, weapon dropped beside the hand |
 
-## 3. Enemy animations (bandit, guard, brute, boss)
+## 3. Enemy animations (bandit, guard, brute, archer, spearman, germanic, celtic, dacian, pict, sarmatian, numidian, boss)
 
 | File | Pose prompt |
 |---|---|
@@ -151,3 +207,4 @@ Send the images in batches (one character at a time works best) and I will integ
 - **Runtime background keying** also happens in the browser for folder-loaded images (green/black made transparent); if the browser blocks pixel access for local files, use the embed script instead.
 - **Animation mapping:** idle, walk (4 frames), light/heavy/kick/execute (3), special (2), jump, hurt, parry, dash, stunned, dead for players; idle, walk, windup (2), strike, recover, stunned, dead for enemies. Frames switch with attack progress and walk phase.
 - Static single images per character (the old `SPRITES` entries) still work and apply to every state.
+- Cavalry characters (`sarmatian`, `numidian`) include the horse in the image; they currently use the standard melee AI. True mounted charges are not implemented yet.
