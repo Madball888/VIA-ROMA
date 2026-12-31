@@ -207,7 +207,7 @@ const DIFF: Record<Diff, { label: string; desc: string; enemyHp: number; enemyDm
 type Prop = { x: number; d: number; kind: "crate" | "barrel" | "urn"; hp: number; maxHp: number; broken: boolean };
 
 type GS = {
-  status: "title" | "difficulty" | "select" | "intro" | "campIntro" | "story" | "map" | "play" | "stageClear" | "over" | "win";
+  status: "title" | "difficulty" | "select" | "intro" | "campIntro" | "story" | "map" | "play" | "stageClear" | "over" | "win" | "stageselect" | "options" | "continue";
   stage: number; wave: number;
   px: number; pfacing: number; php: number;
   pState: "idle" | "light" | "heavy" | "kick" | "execute" | "special" | "parry" | "dash" | "hurt";
@@ -234,10 +234,14 @@ type GS = {
   difficulty: Diff;
   props: Prop[];
   seenCamps: number[];
+  mode: string;
+  continues: number;
+  quickStart: boolean;
 };
 
 const newGame = (stage = 0): GS => ({
   status: "story", stage, wave: 0,
+  mode: "campaign", continues: 3, quickStart: false,
   difficulty: "warrior",
   props: (STAGES[stage]?.props ?? []).map((p) => ({ ...p, hp: 24, maxHp: 24, broken: false })),
   px: 200, pfacing: 1, php: 100,
@@ -290,6 +294,105 @@ const SPRITES: Record<string, string> = {};
 
 
 let HI_SCORE = 0;
+try { HI_SCORE = Number(window.localStorage.getItem("viaroma_hiscore") ?? 0) || 0; } catch { }
+
+const RS = 0.4;
+const OPT = { pixel: true, sharp: true, scanlines: true };
+try {
+  const savedOpts = JSON.parse(window.localStorage.getItem("viaroma_opts") ?? "null");
+  if (savedOpts) Object.assign(OPT, savedOpts);
+} catch { }
+const saveOpts = () => {
+  try { window.localStorage.setItem("viaroma_opts", JSON.stringify(OPT)); } catch { }
+};
+
+const PALETTE: [number, number, number][] = [
+  [12,10,8],
+  [23,16,12],
+  [36,22,17],
+  [75,50,43],
+  [51,40,37],
+  [138,90,46],
+  [90,58,30],
+  [180,136,90],
+  [217,168,120],
+  [200,154,114],
+  [186,138,100],
+  [176,138,96],
+  [192,148,104],
+  [181,130,92],
+  [242,231,201],
+  [233,220,192],
+  [160,138,104],
+  [110,90,68],
+  [163,22,33],
+  [193,18,31],
+  [122,13,20],
+  [192,32,32],
+  [106,14,14],
+  [215,169,60],
+  [224,169,46],
+  [255,208,64],
+  [138,90,36],
+  [138,42,34],
+  [112,24,18],
+  [152,160,176],
+  [207,214,228],
+  [123,138,153],
+  [184,188,200],
+  [58,74,46],
+  [42,74,52],
+  [22,36,26],
+  [58,28,20],
+  [122,48,32],
+  [26,20,32],
+  [74,42,58],
+  [32,24,42],
+  [58,52,80],
+  [16,24,38],
+  [42,52,72],
+  [200,212,224],
+  [212,222,234],
+  [138,90,58],
+  [122,74,154],
+  [90,90,122],
+  [176,58,58],
+  [87,80,62],
+  [69,63,51],
+  [222,214,194],
+  [184,152,62],
+  [90,70,50],
+  [42,32,24],
+  [154,138,106],
+  [255,255,255],
+  [0,0,0]
+];
+const qcache = new Map<number, number>();
+const quantize = (cv: HTMLCanvasElement) => {
+  const c2 = cv.getContext("2d");
+  if (!c2) return;
+  const img = c2.getImageData(0, 0, cv.width, cv.height);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] === 0) continue;
+    const key = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2];
+    let v = qcache.get(key);
+    if (v === undefined) {
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      let best = 0, bd = Infinity;
+      for (let p = 0; p < PALETTE.length; p++) {
+        const q = PALETTE[p];
+        const dr = r - q[0], dg = g - q[1], db = b - q[2];
+        const dist = dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11;
+        if (dist < bd) { bd = dist; best = p; }
+      }
+      v = (PALETTE[best][0] << 16) | (PALETTE[best][1] << 8) | PALETTE[best][2];
+      qcache.set(key, v);
+    }
+    d[i] = (v >> 16) & 255; d[i + 1] = (v >> 8) & 255; d[i + 2] = v & 255;
+  }
+  c2.putImageData(img, 0, 0);
+};
 
 /* ---------------- playable characters ---------------- */
 
@@ -1093,6 +1196,13 @@ export default function ViaRomaBrawler() {
   const [ui, setUi] = useState({ status: "title" as GS["status"], stage: 0, wave: 0, story: STAGES[0].story, name: STAGES[0].name, sub: STAGES[0].sub, camp: 0 });
   const [introSlide, setIntroSlide] = useState(0);
   const [muted, setMuted] = useState(false);
+  const [count, setCount] = useState(9);
+  const [, setOptVersion] = useState(0);
+  const toggleOpt = (key: "pixel" | "sharp" | "scanlines") => {
+    OPT[key] = !OPT[key];
+    saveOpts();
+    setOptVersion((v) => v + 1);
+  };
   const keys = useRef<Record<string, boolean>>({});
   const toggleMute = () => { setAudioOn(!audioOn); setMuted(!audioOn); };
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -1118,12 +1228,11 @@ export default function ViaRomaBrawler() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    // pixel-art pass: render at half resolution, upscale crisp (chunky arcade pixels)
     const off = document.createElement("canvas");
-    off.width = W / 2;
-    off.height = H / 2;
+    off.width = Math.round(W * RS);
+    off.height = Math.round(H * RS);
     const octx = off.getContext("2d");
-    if (!ctx) return;
+    if (!ctx || !octx) return;
 
     let last = performance.now();
     let time = 0;
@@ -1155,13 +1264,20 @@ export default function ViaRomaBrawler() {
       const stg = STAGES[g.stage];
 
       if (g.status === "play") update(g, k, dt);
-      octx.setTransform(0.5, 0, 0, 0.5, 0, 0);
+      const rs = OPT.pixel ? RS : 1;
+      if (off.width !== Math.round(W * rs) || off.height !== Math.round(H * rs)) {
+        off.width = Math.round(W * rs);
+        off.height = Math.round(H * rs);
+      }
+      octx.setTransform(rs, 0, 0, rs, 0, 0);
       octx.clearRect(-4, -4, W + 8, H + 8);
       render(g, octx, time, stg);
+      if (OPT.pixel) quantize(off);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.imageSmoothingEnabled = false;
+      ctx.imageSmoothingEnabled = !OPT.sharp;
       ctx.clearRect(0, 0, W, H);
       ctx.drawImage(off, 0, 0, W, H);
+      drawHud(g, ctx, time, stg);
       reqRef.current = requestAnimationFrame(step);
     };
 
@@ -1525,6 +1641,9 @@ export default function ViaRomaBrawler() {
                   g.pState = "idle";
                   g.bannerText = "FIGHT ON!"; g.banner = 1.2;
                   g.shake = 8;
+                } else if (g.continues > 0 && g.mode === "campaign") {
+                  g.status = "continue";
+                  sync(g);
                 } else {
                   g.status = "over";
                   sfx("over");
@@ -1601,7 +1720,7 @@ export default function ViaRomaBrawler() {
         g.wave = g.waveTriggered;
         if (g.wave >= sections) {
           if (!g.cleared.includes(stg.id)) g.cleared.push(stg.id);
-          g.status = stg.id === "boss" ? "win" : "stageClear";
+          g.status = g.mode === "score" ? "stageClear" : stg.id === "boss" ? "win" : "stageClear";
           sfx("clear");
           sync(g);
         } else {
@@ -1866,10 +1985,18 @@ export default function ViaRomaBrawler() {
         ctx.restore();
       }
 
+      ctx.restore();
+    };
+
+    const drawHud = (g: GS, ctx: CanvasRenderingContext2D, time: number, stg: Stage) => {
+      ctx.save();
       // ---------- arcade HUD (clean modern arcade) ----------
       const ch = CHARS[g.char] ?? CHARS.player;
       const hpMax = ch.hp;
-      if (g.score > HI_SCORE) HI_SCORE = g.score;
+      if (g.score > HI_SCORE) {
+        HI_SCORE = g.score;
+        try { window.localStorage.setItem("viaroma_hiscore", String(HI_SCORE)); } catch { }
+      }
       const disp = 'Cinzel, Georgia, serif';
       // translucent strip with bottom rule
       const hudGrad = ctx.createLinearGradient(0, 0, 0, 64);
@@ -1900,9 +2027,11 @@ export default function ViaRomaBrawler() {
       ctx.font = `900 15px ${disp}`;
       ctx.fillStyle = "#f2e7c9";
       ctx.fillText(ch.name, 70, 22);
-      ctx.font = "9px Georgia";
+      ctx.font = "bold 9px Georgia";
+      ctx.fillStyle = "#c1121f";
+      ctx.fillText("1UP", 70, 12);
       ctx.fillStyle = "#a08a68";
-      ctx.fillText("R E S T   " + g.lives, 70 + ctx.measureText(ch.name).width + 24, 21);
+      ctx.fillText("LIVES " + g.lives + (g.mode === "campaign" ? "  ·  CONTINUES " + g.continues : "  ·  SCORE ATTACK"), 70 + ctx.measureText(ch.name).width + 24, 21);
       // health bar: thin, tracked, with tick marks
       const hbW = 200, hbX = 70, hbY = 29;
       ctx.fillStyle = "#d7a93c";
@@ -2031,7 +2160,6 @@ export default function ViaRomaBrawler() {
         ctx.globalAlpha = 1;
       }
 
-      // controls hint (title only shows this in overlay)
       ctx.restore();
     };
 
@@ -2046,6 +2174,7 @@ export default function ViaRomaBrawler() {
     const g = newGame(prev.stage);
     g.char = prev.char; g.score = prev.score; g.lives = prev.lives;
     g.difficulty = prev.difficulty; g.seenCamps = [...prev.seenCamps];
+    g.mode = prev.mode; g.continues = prev.continues; g.quickStart = prev.quickStart;
     g.php = CHARS[g.char]?.hp ?? 100;
     g.status = "play";
     gRef.current = g;
@@ -2061,13 +2190,14 @@ export default function ViaRomaBrawler() {
     g.char = prev.char; g.score = prev.score; g.lives = prev.lives;
     g.cleared = [...prev.cleared];
     g.difficulty = prev.difficulty; g.seenCamps = [...prev.seenCamps];
+    g.mode = prev.mode; g.continues = prev.continues; g.quickStart = prev.quickStart;
     g.php = CHARS[g.char]?.hp ?? 100;
     g.status = "story";
     gRef.current = g;
     sync(g);
     sfx("select");
     const camp = STAGES[g.stage].camp;
-    if (!g.seenCamps.includes(camp)) {
+    if (!g.quickStart && !g.seenCamps.includes(camp)) {
       g.seenCamps.push(camp);
       setIntroSlide(0);
       setUi((u) => ({ ...u, status: "campIntro" }));
@@ -2082,6 +2212,47 @@ export default function ViaRomaBrawler() {
     gRef.current.status = "title";
     sync(gRef.current);
   };
+
+  const retryStage = () => {
+    const g = gRef.current;
+    g.lives = DIFF[g.difficulty].lives;
+    startStage();
+  };
+
+  const doContinue = () => {
+    const g = gRef.current;
+    if (g.status !== "continue") return;
+    g.continues = Math.max(0, g.continues - 1);
+    g.lives = DIFF[g.difficulty].lives;
+    sfx("select");
+    startStage();
+  };
+
+  useEffect(() => {
+    if (ui.status !== "continue") return;
+    setCount(9);
+    const t = window.setInterval(() => {
+      setCount((c) => {
+        if (c <= 1) {
+          window.clearInterval(t);
+          const g = gRef.current;
+          if (g.status === "continue") { g.status = "over"; sync(g); }
+          return 0;
+        }
+        return c - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(t);
+  }, [ui.status]);
+
+  useEffect(() => {
+    if (ui.status !== "continue") return;
+    const h = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() === "j" || e.key === " ") doContinue();
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [ui.status]);
 
   /* ---------- overlays ---------- */
 
@@ -2125,6 +2296,76 @@ export default function ViaRomaBrawler() {
       </div>
     </div>
   );
+
+  if (ui.status === "stageselect") {
+    const scoreMode = gRef.current.mode === "score";
+    return (
+      <Backdrop bg={BG_IMGS.forest}>
+        <div className="text-center mb-6">
+          <Kicker>{scoreMode ? "Score attack" : "Arcade stage select"}</Kicker>
+          <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-[#f2e7c9]" style={displayFont}>
+            CHOOSE YOUR <span style={{ color: "#d7a93c" }}>BATTLEFIELD</span>
+          </h2>
+          <p className="text-xs italic text-[#a08a68] mt-2">{scoreMode ? "One stage, no continues. Chase the high score." : "Jump straight to any stage with your current fighter."}</p>
+        </div>
+        <div className="space-y-4">
+          {CAMPAIGNS.map((camp, ci) => (
+            <div key={camp}>
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#d7a93c] mb-2" style={displayFont}>{camp}</p>
+              <div className="grid md:grid-cols-3 gap-3">
+                {STAGES.map((st) => st.camp === ci ? (
+                  <button key={st.id} onClick={() => { sfx("select"); selectStage(st.id); }}
+                    className="bg-[#1c110e]/85 border border-[#4b322b] hover:border-[#a31621] text-left p-3 transition-colors">
+                    <p className="text-sm font-black uppercase text-[#f2e7c9]" style={displayFont}>{st.name}</p>
+                    <p className="text-[10px] uppercase tracking-[0.15em] text-[#a08a68] mt-1">{st.sub}</p>
+                  </button>
+                ) : null)}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 text-center">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-[#a08a68] mb-2">Fighter</p>
+          <div className="flex justify-center gap-3">
+            {Object.entries(CHARS).map(([key, c]) => (
+              <button key={key} onClick={() => { gRef.current.char = key; sfx("select"); setOptVersion((v) => v + 1); }}
+                className={`px-4 py-2 border text-xs font-bold uppercase ${gRef.current.char === key ? "border-[#a31621] text-[#f2e7c9] bg-[#a31621]/20" : "border-[#4b322b] text-[#a08a68]"}`}>{c.name}</button>
+            ))}
+          </div>
+        </div>
+        <div className="text-center mt-6"><GhostButton onClick={() => setUi({ ...ui, status: "title" })}>Back to title</GhostButton></div>
+      </Backdrop>
+    );
+  }
+
+  if (ui.status === "options") {
+    const rows: { key: "pixel" | "sharp" | "scanlines"; label: string; desc: string }[] = [
+      { key: "pixel", label: "Pixel filter", desc: "Render the world at 384x200 with a fixed 16-bit palette, then upscale." },
+      { key: "sharp", label: "Sharp pixels", desc: "Nearest-neighbor upscale. Off means smooth." },
+      { key: "scanlines", label: "Scanlines", desc: "Arcade monitor overlay on the play screen." },
+    ];
+    return (
+      <Backdrop bg={BG_IMGS.fort}>
+        <div className="text-center mb-8">
+          <Kicker>Display</Kicker>
+          <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-[#f2e7c9]" style={displayFont}>OPTIONS</h2>
+        </div>
+        <div className="space-y-3 max-w-xl mx-auto">
+          {rows.map((r) => (
+            <button key={r.key} onClick={() => { sfx("select"); toggleOpt(r.key); }}
+              className="w-full flex items-center justify-between gap-4 bg-[#1c110e]/85 border border-[#4b322b] hover:border-[#a31621] p-4 text-left transition-colors">
+              <span>
+                <span className="block text-sm font-black uppercase text-[#f2e7c9]" style={displayFont}>{r.label}</span>
+                <span className="block text-xs text-[#a08a68] mt-1">{r.desc}</span>
+              </span>
+              <span className={`text-sm font-black uppercase px-3 py-1 border ${OPT[r.key] ? "text-[#f2e7c9] border-[#a31621] bg-[#a31621]" : "text-[#a08a68] border-[#4b322b]"}`}>{OPT[r.key] ? "ON" : "OFF"}</span>
+            </button>
+          ))}
+        </div>
+        <div className="text-center mt-8"><GhostButton onClick={() => setUi({ ...ui, status: "title" })}>Back to title</GhostButton></div>
+      </Backdrop>
+    );
+  }
 
   if (ui.status === "difficulty") {
     return (
@@ -2179,15 +2420,18 @@ export default function ViaRomaBrawler() {
               className="group bg-[#1c110e]/80 border border-[#4b322b] hover:border-[#a31621] text-left overflow-hidden backdrop-blur-sm transition-colors"
               onClick={() => {
                 sfx("select"); startMusic();
-                const g = newGame(0);
+                const g = newGame(gRef.current.quickStart ? gRef.current.stage : 0);
                 g.char = key;
+                g.mode = gRef.current.mode;
+                g.quickStart = gRef.current.quickStart;
+                g.continues = gRef.current.continues;
                 g.difficulty = gRef.current.difficulty;
                 g.lives = DIFF[g.difficulty].lives;
                 g.php = c.hp;
-                g.seenCamps = [0];
+                g.seenCamps = gRef.current.quickStart ? [0, 1, 2] : [0];
                 gRef.current = g;
                 setIntroSlide(0);
-                setUi({ ...ui, status: "intro" });
+                setUi({ ...ui, status: g.quickStart ? "story" : "intro" });
               }}>
               <div className="relative">
                 <FighterBust charKey={key} />
@@ -2259,7 +2503,12 @@ export default function ViaRomaBrawler() {
             <p className="text-xs md:text-sm text-[#a08a68] italic max-w-md mx-auto leading-relaxed mb-8">
               A disgraced soldier, a bounty on his head, and nine brutal fights between Rome and the warlord who waits in the snow.
             </p>
-            <GoldButton onClick={() => { sfx("select"); startMusic(); setUi({ ...ui, status: "difficulty" }); }}>Begin the campaign</GoldButton>
+            <div className="flex flex-col items-center gap-3 w-full max-w-sm">
+              <GoldButton wide onClick={() => { sfx("select"); startMusic(); const g = gRef.current; g.mode = "campaign"; g.quickStart = false; setUi({ ...ui, status: "difficulty" }); }}>Start game</GoldButton>
+              <GoldButton wide onClick={() => { sfx("select"); startMusic(); const g = gRef.current; g.mode = "campaign"; g.quickStart = true; setUi({ ...ui, status: "stageselect" }); }}>Stage select</GoldButton>
+              <GoldButton wide onClick={() => { sfx("select"); startMusic(); const g = gRef.current; g.mode = "score"; g.quickStart = true; setUi({ ...ui, status: "stageselect" }); }}>Score attack</GoldButton>
+              <GhostButton onClick={() => { sfx("select"); setUi({ ...ui, status: "options" }); }}>Options</GhostButton>
+            </div>
             <p className="text-[10px] uppercase tracking-[0.15em] text-[#6e5a44] mt-10">
               A / D move · W / S depth · J light · K heavy · L kick · Space jump · Shift parry · E dash · I fury · U execute
             </p>
@@ -2354,12 +2603,13 @@ export default function ViaRomaBrawler() {
   }
 
   if (ui.status === "stageClear") {
+    const scoreMode = gRef.current.mode === "score";
     return (
       <Backdrop bg={BG_IMGS.fort}>
         <div className="text-center flex flex-col items-center">
-          <Kicker>Chapter {gRef.current.stage + 1} Survived</Kicker>
+          <Kicker>{scoreMode ? "Score attack complete" : `Chapter ${gRef.current.stage + 1} Survived`}</Kicker>
           <h2 className="text-5xl md:text-7xl font-black uppercase tracking-tight" style={displayFont}>
-            <span style={{ color: "#d7a93c", textShadow: "0 4px 24px rgba(0,0,0,0.8)" }}>STAGE CLEARED</span>
+            <span style={{ color: "#d7a93c", textShadow: "0 4px 24px rgba(0,0,0,0.8)" }}>{scoreMode ? "STAGE CLEAR" : "STAGE CLEARED"}</span>
           </h2>
           <div className="flex gap-10 my-8 text-center">
             <div>
@@ -2367,11 +2617,36 @@ export default function ViaRomaBrawler() {
               <p className="text-2xl font-black text-[#d7a93c]" style={displayFont}>{String(gRef.current.score).padStart(7, "0")}</p>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-[0.18em] text-[#a08a68] mb-1">Lives left</p>
-              <p className="text-2xl font-black text-[#d7a93c]" style={displayFont}>{gRef.current.lives}</p>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-[#a08a68] mb-1">{scoreMode ? "Hi-score" : "Lives left"}</p>
+              <p className="text-2xl font-black text-[#d7a93c]" style={displayFont}>{scoreMode ? String(HI_SCORE).padStart(7, "0") : gRef.current.lives}</p>
             </div>
           </div>
-          <GoldButton onClick={() => setUi({ ...ui, status: "map" })}>Open the map</GoldButton>
+          <div className="flex flex-col items-center gap-3 w-full max-w-sm">
+            {scoreMode ? (
+              <>
+                <GoldButton wide onClick={retryStage}>Retry stage</GoldButton>
+                <GhostButton onClick={() => setUi({ ...ui, status: "stageselect" })}>Stage select</GhostButton>
+                <GhostButton onClick={restartAll}>Title</GhostButton>
+              </>
+            ) : (
+              <GoldButton onClick={() => setUi({ ...ui, status: "map" })}>Open the map</GoldButton>
+            )}
+          </div>
+        </div>
+      </Backdrop>
+    );
+  }
+
+  if (ui.status === "continue") {
+    return (
+      <Backdrop bg={BG_IMGS.arena}>
+        <div className="text-center flex flex-col items-center">
+          <Kicker>Continue?</Kicker>
+          <h2 className="text-7xl md:text-9xl font-black mb-4" style={{ ...displayFont, color: "#c1121f" }}>{count}</h2>
+          <p className="text-sm uppercase tracking-[0.18em] text-[#e9dcc0] mb-2">Press J or Space to continue</p>
+          <p className="text-xs text-[#a08a68] mb-8">{gRef.current.continues} continues left · Stage {gRef.current.stage + 1}</p>
+          <GoldButton onClick={doContinue}>Continue</GoldButton>
+          <GhostButton onClick={() => { const g = gRef.current; g.status = "over"; sync(g); }}>End run</GhostButton>
         </div>
       </Backdrop>
     );
@@ -2379,11 +2654,12 @@ export default function ViaRomaBrawler() {
 
   if (ui.status === "over" || ui.status === "win") {
     const won = ui.status === "win";
+    const scoreMode = gRef.current.mode === "score";
     return (
       <Backdrop bg={won ? BG_IMGS.snow : BG_IMGS.arena}>
         <div className="text-center flex flex-col items-center">
-          <Kicker>{won ? "The Eagle Restored" : "The Road Wins"}</Kicker>
-          <h2 className={`text-5xl md:text-7xl font-black uppercase tracking-tight mb-6 ${won ? "" : ""}`} style={{ ...displayFont, color: won ? "#d7a93c" : "#c1121f" }}>
+          <Kicker>{scoreMode ? "Score attack" : won ? "The Eagle Restored" : "The Road Wins"}</Kicker>
+          <h2 className="text-5xl md:text-7xl font-black uppercase tracking-tight mb-6" style={{ ...displayFont, color: won ? "#d7a93c" : "#c1121f" }}>
             {won ? "ROMA VICTRIX" : "YOU HAVE FALLEN"}
           </h2>
           <p className="text-sm md:text-base italic text-[#e9dcc0] max-w-md mx-auto leading-relaxed mb-8">
@@ -2393,8 +2669,13 @@ export default function ViaRomaBrawler() {
           </p>
           <div className="w-48 h-px bg-[#d7a93c]/40 mb-4" />
           <p className="text-[10px] uppercase tracking-[0.18em] text-[#a08a68] mb-1">Final Score</p>
-          <p className="text-3xl font-black text-[#d7a93c] mb-8" style={displayFont}>{String(gRef.current.score).padStart(7, "0")}</p>
-          <GoldButton onClick={restartAll}>{won ? "Fight again" : "Try again"}</GoldButton>
+          <p className="text-3xl font-black text-[#d7a93c] mb-2" style={displayFont}>{String(gRef.current.score).padStart(7, "0")}</p>
+          <p className="text-[10px] uppercase tracking-[0.18em] text-[#a08a68] mb-8">Hi-score {String(HI_SCORE).padStart(7, "0")}</p>
+          <div className="flex flex-col items-center gap-3 w-full max-w-sm">
+            {scoreMode && <GoldButton wide onClick={retryStage}>Retry stage</GoldButton>}
+            <GoldButton wide onClick={restartAll}>{won ? "Fight again" : "Try again"}</GoldButton>
+            {scoreMode && <GhostButton onClick={() => setUi({ ...ui, status: "stageselect" })}>Stage select</GhostButton>}
+          </div>
         </div>
       </Backdrop>
     );
@@ -2429,7 +2710,9 @@ export default function ViaRomaBrawler() {
             boxShadow: "0 0 50px rgba(163,22,33,0.12), 0 24px 60px rgba(0,0,0,0.7)",
           }}>
           <div className="relative overflow-hidden" style={{ border: "1px solid #332825" }}>
-            <canvas ref={canvasRef} width={W} height={H} className="w-full block" style={{ imageRendering: "auto" }} />
+            <canvas ref={canvasRef} width={W} height={H} className="w-full block" style={{ imageRendering: OPT.sharp ? "pixelated" : "auto" }} />
+            {OPT.scanlines && <div className="absolute inset-0 pointer-events-none"
+              style={{ background: "repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 2px, transparent 2px, transparent 4px)" }} />}
             <div className="absolute inset-0 pointer-events-none"
               style={{ boxShadow: "inset 0 0 100px rgba(0,0,0,0.55)" }} />
           </div>
