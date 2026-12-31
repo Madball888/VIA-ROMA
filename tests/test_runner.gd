@@ -39,6 +39,7 @@ func _run() -> void:
 	_check(game.screen == "play" and game.player is CharacterBody2D, "stage starts native CharacterBody2D player")
 	_check(game.player.is_on_floor(), "player settles on physics floor")
 	await _test_movement()
+	await _test_puppet()
 	await _test_jump_and_dash()
 	await _test_player_combat()
 	await _test_enemy_attack_and_parry()
@@ -80,6 +81,7 @@ func _reset_stage() -> void:
 	game.mode = "campaign"
 	game.quick_start = true
 	game.difficulty = "warrior"
+	game.character = "player"
 	game.stage_index = 0
 	game.lives = 2
 	game.continues = 3
@@ -146,6 +148,34 @@ func _test_movement() -> void:
 	_check(game.player.depth > start_depth, "depth input changes lane")
 	_check(absf(game.player.velocity.x) <= game.player.move_speed + 1.0, "diagonal input remains normalized")
 	_check(game.player.position.x >= 20.0 and game.player.position.x <= Data.STAGE_LENGTH - 20.0, "arena horizontal bounds")
+
+func _test_puppet() -> void:
+	await _reset_stage()
+	game.character = "auxilia"
+	game.start_stage()
+	await _frames(4)
+	_remove_enemies()
+	_check(game.player.puppet is PaintedPuppet, "Valeria uses painted puppet renderer")
+	var puppet = game.player.puppet
+	_check(puppet.parts.size() == 11, "puppet loads body leg and action parts")
+	_check(puppet.parts["body"].visible and not puppet.parts["torso"].visible, "idle uses assembled painted body")
+	var thigh = puppet.parts["near_thigh"]
+	var old_position = thigh.position
+	var old_rotation = thigh.rotation
+	Input.action_press("move_right")
+	await _frames(20)
+	_check(thigh.position.distance_to(old_position) > 0.01 or absf(thigh.rotation - old_rotation) > 0.01, "walk articulates painted leg joints")
+	Input.action_release("move_right")
+	var arm = puppet.parts["arm_upper"]
+	var old_arm_rotation = arm.rotation
+	Input.action_press("light")
+	await _frames(2)
+	Input.action_release("light")
+	await _frames(6)
+	_check(not puppet.parts["body"].visible and puppet.parts["torso"].visible, "attack switches to articulated upper body")
+	_check(absf(arm.rotation - old_arm_rotation) > 0.05, "attack articulates painted arm")
+	await _frames(30)
+	_check(puppet.parts["body"].visible and not puppet.parts["torso"].visible, "attack recovery restores assembled body")
 
 func _test_jump_and_dash() -> void:
 	await _reset_stage()

@@ -6,6 +6,7 @@ signal died(fighter)
 signal damaged(fighter, source, amount, attack_kind)
 
 const Data = preload("res://scripts/data.gd")
+const PuppetVisual = preload("res://scripts/puppet_visual.gd")
 
 var kind = "player"
 var is_player = false
@@ -48,6 +49,7 @@ var fury_active = 0.0
 var weapon_kind = ""
 var weapon_duration = 0
 var texture: Texture2D
+var puppet: Node2D
 var dead_emitted = false
 
 func _ready() -> void:
@@ -63,6 +65,10 @@ func _ready() -> void:
 	collision.position = Vector2(0, -55)
 	add_child(collision)
 	add_to_group("players" if is_player else "enemies")
+	if kind == "auxilia" and ResourceLoader.exists("res://art/puppets/auxilia/rig.json"):
+		puppet = PuppetVisual.new()
+		puppet.fighter = self
+		add_child(puppet)
 	queue_redraw()
 
 func setup_player(character: String, equipped: Dictionary) -> void:
@@ -377,16 +383,17 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	if fury_active > 0.0:
 		draw_circle(Vector2(0, visual_y - 90), 70.0, Color(1.0, 0.2, 0.05, 0.12))
-	if texture != null and state == "idle":
-		var scale_factor = Data.sprite_height(kind) / texture.get_height()
-		var bob = sin(walk_phase * 0.35 + Time.get_ticks_msec() / 650.0) * 1.5
-		draw_set_transform(Vector2(0, visual_y + bob), 0.0, Vector2(facing * scale_factor * depth_scale, scale_factor * depth_scale))
-		var size = texture.get_size()
-		var tint = Color(1.45, 1.45, 1.45) if flash > 0.0 else Color.WHITE
-		draw_texture_rect(texture, Rect2(-size.x * 0.5, -size.y, size.x, size.y), false, tint)
-		draw_set_transform(Vector2.ZERO)
-	else:
-		_draw_procedural(visual_y, depth_scale)
+	if not is_instance_valid(puppet):
+		if texture != null and state == "idle":
+			var scale_factor = Data.sprite_height(kind) / texture.get_height()
+			var bob = sin(walk_phase * 0.35 + Time.get_ticks_msec() / 650.0) * 1.5
+			draw_set_transform(Vector2(0, visual_y + bob), 0.0, Vector2(facing * scale_factor * depth_scale, scale_factor * depth_scale))
+			var size = texture.get_size()
+			var tint = Color(1.45, 1.45, 1.45) if flash > 0.0 else Color.WHITE
+			draw_texture_rect(texture, Rect2(-size.x * 0.5, -size.y, size.x, size.y), false, tint)
+			draw_set_transform(Vector2.ZERO)
+		else:
+			_draw_procedural(visual_y, depth_scale)
 	if not is_player and state != "dead" and hp < max_hp:
 		var width = 54.0 if kind != "boss" else 80.0
 		var y = visual_y - Data.sprite_height(kind) * depth_scale - 14.0

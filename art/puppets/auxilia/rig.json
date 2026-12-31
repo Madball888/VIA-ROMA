@@ -1,0 +1,182 @@
+{
+  "source_height": 1418,
+  "origin": [
+    365,
+    800
+  ],
+  "parts": {
+    "body": {
+      "file": "body.png",
+      "pivot": [
+        365,
+        800
+      ],
+      "crop": [
+        1,
+        1
+      ]
+    },
+    "near_thigh": {
+      "file": "near_thigh.png",
+      "pivot": [
+        300,
+        790
+      ],
+      "crop": [
+        181,
+        772
+      ]
+    },
+    "near_shin": {
+      "file": "near_shin.png",
+      "pivot": [
+        245,
+        1000
+      ],
+      "crop": [
+        142,
+        971
+      ]
+    },
+    "far_thigh": {
+      "file": "far_thigh.png",
+      "pivot": [
+        435,
+        795
+      ],
+      "crop": [
+        381,
+        752
+      ]
+    },
+    "far_shin": {
+      "file": "far_shin.png",
+      "pivot": [
+        568,
+        950
+      ],
+      "crop": [
+        441,
+        912
+      ]
+    },
+    "torso": {
+      "file": "torso.png",
+      "pivot": [
+        365,
+        800
+      ],
+      "crop": [
+        1,
+        288
+      ]
+    },
+    "head": {
+      "file": "head.png",
+      "pivot": [
+        375,
+        285
+      ],
+      "crop": [
+        41,
+        1
+      ]
+    },
+    "arm_upper": {
+      "file": "arm_upper.png",
+      "pivot": [
+        255,
+        275
+      ],
+      "crop": [
+        192,
+        242
+      ]
+    },
+    "arm_lower": {
+      "file": "arm_lower.png",
+      "pivot": [
+        235,
+        510
+      ],
+      "crop": [
+        197,
+        477
+      ]
+    },
+    "sword_near": {
+      "file": "sword_near.png",
+      "pivot": [
+        255,
+        735
+      ],
+      "crop": [
+        59,
+        487
+      ]
+    },
+    "sword_far": {
+      "file": "sword_far.png",
+      "pivot": [
+        540,
+        565
+      ],
+      "crop": [
+        422,
+        522
+      ]
+    }
+  },
+  "near": {
+    "hip": [
+      300,
+      790
+    ],
+    "knee": [
+      245,
+      1000
+    ],
+    "ankle": [
+      235,
+      1270
+    ],
+    "sole": 130
+  },
+  "far": {
+    "hip": [
+      435,
+      795
+    ],
+    "knee": [
+      568,
+      950
+    ],
+    "ankle": [
+      505,
+      1245
+    ],
+    "sole": 95
+  },
+  "action_joints": {
+    "head": [
+      375,
+      285
+    ],
+    "shoulder": [
+      255,
+      275
+    ],
+    "elbow": [
+      235,
+      510
+    ],
+    "grip": [
+      255,
+      735
+    ],
+    "far_grip": [
+      540,
+      565
+    ]
+  }
+}

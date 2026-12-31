@@ -14,7 +14,7 @@ Native Godot 4 rebuild of the VIA ROMA arcade beat-'em-up. The game uses `Charac
 - Prologue, campaign stories, pause, options, controls, inventory, and victory screens
 - Keyboard and Xbox controller input
 - Procedural sound effects and generative music
-- Painted backgrounds and sprites with procedural action animation
+- Painted backgrounds and sprites, plus an articulated painted-puppet rig for Valeria's walking and combat animation
 
 ## Run
 
@@ -30,7 +30,7 @@ godot --path .
 godot --headless --fixed-fps 60 --path . --script res://tests/test_runner.gd
 ```
 
-The integration suite exercises real physics frames and input actions, combat, enemy AI, wave barriers, props, equipment, persistence, continues, controller mappings, menu focus, and a complete campaign route to `ROMA VICTRIX`.
+The integration suite exercises real physics frames and input actions, combat, enemy AI, wave barriers, props, equipment, persistence, continues, controller mappings, menu focus, painted-puppet joint articulation, and a complete campaign route to `ROMA VICTRIX`.
 
 ## Web export
 
