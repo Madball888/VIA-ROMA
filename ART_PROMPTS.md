@@ -141,6 +141,13 @@ hair, light linen tunic, no armor, holding two javelins, small round leather
 shield on the back, full body including horse visible
 ```
 
+**centurion — Roman officer**
+```
+A Roman centurion officer, tall red-crested bronze helmet, ornate segmented armor
+with leather pteruges, long flowing red cape, rectangular scutum shield with a
+golden eagle emblem, gladius in the right hand, polished greaves and sandals
+```
+
 ---
 
 ## 2. Player animations (player, gladiator, auxilia)
@@ -175,7 +182,7 @@ For KAESO replace "gladius" with "spade", for VALERIA with "knives".
 | `stunned.png` | Staggered: knees buckled, head lolling to one side, arms hanging loose, dazed expression, stars optional (no text) |
 | `dead.png` | Dead: lying on the back on the ground, seen from the side, arms spread, legs bent, weapon dropped beside the hand |
 
-## 3. Enemy animations (bandit, guard, brute, archer, spearman, germanic, celtic, dacian, pict, sarmatian, numidian, boss)
+## 3. Enemy animations (bandit, guard, brute, archer, spearman, germanic, celtic, dacian, pict, sarmatian, numidian, centurion, boss)
 
 | File | Pose prompt |
 |---|---|
