@@ -598,7 +598,7 @@ const getFrameEntry = (key: string, anim: string, frame: number): SpriteImage | 
     const idx = frame > 0 ? Math.min(frame - 1, frames.length - 1) : 0;
     return loadSpriteImage(frames[idx]);
   }
-  if (SPRITES[key]) return loadSpriteImage(SPRITES[key]);
+  if (anim === "idle" && SPRITES[key]) return loadSpriteImage(SPRITES[key]);
   const suffix = frame > 0 ? `_${frame}` : "";
   return loadSpriteImage(`art/${key}/${anim}${suffix}.png`);
 };
