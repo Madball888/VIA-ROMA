@@ -155,13 +155,19 @@ func _update_pose(delta: float) -> void:
 		rotation = fighter.state_time * 12.0
 	elif state == "dead":
 		rotation = -minf(fighter.state_time * 2.2, 1.0) * 1.45
-	bob += 16.0 * land_dip
+	if has_legs:
+		bob += 16.0 * land_dip
 	roll -= 0.05 * clampf(forward_ratio, 0.0, 1.0)
 	var acceleration = (fighter.velocity.x - previous_velocity_x) / maxf(delta, 0.0001)
 	previous_velocity_x = fighter.velocity.x
 	lean = move_toward(lean, clampf(acceleration * fighter.facing / 1800.0, -1.0, 1.0), delta * 7.0)
 	roll -= 0.05 * lean
 	var hy = 0.0
+	var lunge = 0.0
+	if state in ["light", "heavy", "kick", "execute"]:
+		lunge = 10.0 * sin(clampf(fighter.state_time / fighter._attack_duration(state), 0.0, 1.0) * PI)
+	elif state == "strike":
+		lunge = 10.0 * sin(clampf(fighter.state_time / 0.18, 0.0, 1.0) * PI)
 	if has_legs:
 		var a = _pose(near, cycle, blend)
 		var b = _pose(far, cycle + PI, blend)
@@ -181,8 +187,8 @@ func _update_pose(delta: float) -> void:
 			a["t"] -= 0.12 * land_dip
 			b["t"] -= 0.12 * land_dip
 		hy = -maxf(a["drop"], b["drop"])
-		var near_hip = Vector2(lerpf(near["hip"].x - origin.x, -20.0, blend) + plant_shift["near"] * blend, hy + lerpf(near["hip"].y - origin.y, 0.0, blend))
-		var far_hip = Vector2(lerpf(far["hip"].x - origin.x, 20.0, blend) + plant_shift["far"] * blend, hy + lerpf(far["hip"].y - origin.y, 0.0, blend))
+		var near_hip = Vector2(lerpf(near["hip"].x - origin.x, -20.0, blend) + plant_shift["near"] * blend + lunge, hy + lerpf(near["hip"].y - origin.y, 0.0, blend))
+		var far_hip = Vector2(lerpf(far["hip"].x - origin.x, 20.0, blend) + plant_shift["far"] * blend + lunge * 0.8, hy + lerpf(far["hip"].y - origin.y, 0.0, blend))
 		_set_leg("far", far, b, far_hip)
 		_set_leg("near", near, a, near_hip)
 	else:
@@ -190,8 +196,17 @@ func _update_pose(delta: float) -> void:
 	var body_position = Vector2(0, hy + 5.0 + bob)
 	var body_rotation = -0.02 * sin(2.0 * cycle) * blend + roll
 	if picture_mode:
+		var swing = _picture_swing(state)
+		if state == "walk":
+			bob -= 4.0 * absf(sin(cycle))
+			body_rotation += 0.045 * sin(cycle)
+		elif state == "jump":
+			bob -= 6.0
+			body_rotation -= 0.10
+		body_position = Vector2(lunge * 0.6 - swing * 12.0, hy + 5.0 + bob)
+		body_rotation += 0.06 * land_dip
 		parts["torso"].position = body_position
-		parts["torso"].rotation = body_rotation + _picture_swing(state)
+		parts["torso"].rotation = body_rotation + swing
 	else:
 		parts["body"].position = body_position
 		parts["body"].rotation = body_rotation
@@ -211,15 +226,15 @@ func _update_pose(delta: float) -> void:
 func _picture_swing(state: String) -> float:
 	if not state in ["light", "heavy", "kick", "parry", "execute", "windup", "strike", "recover"]:
 		return 0.0
-	var factor = 0.45
+	var factor = 0.22
 	match state:
-		"heavy": factor = 0.5
-		"execute": factor = 0.5
-		"parry": factor = 0.3
-		"kick": factor = 0.2
-		"windup": factor = 0.35
-		"strike": factor = 0.45
-		"recover": factor = 0.4
+		"heavy": factor = 0.26
+		"execute": factor = 0.26
+		"parry": factor = 0.18
+		"kick": factor = 0.12
+		"windup": factor = 0.18
+		"strike": factor = 0.24
+		"recover": factor = 0.2
 	return _attack_angles(state)[0] * factor
 
 func _update_plant(prefix: String, phase: float, speed: float, delta: float) -> void:

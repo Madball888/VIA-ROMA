@@ -3,80 +3,14 @@
  "source_height": 1419,
  "origin": [
   352,
-  791
+  624
  ],
  "parts": {
-  "far_shin": {
-   "file": "far_shin.png",
-   "pivot": [
-    697,
-    951
-   ],
-   "crop": [
-    483,
-    913
-   ]
-  },
-  "far_foot": {
-   "file": "far_foot.png",
-   "pivot": [
-    590,
-    1246
-   ],
-   "crop": [
-    481,
-    1173
-   ]
-  },
-  "far_thigh": {
-   "file": "far_thigh.png",
-   "pivot": [
-    471,
-    796
-   ],
-   "crop": [
-    379,
-    753
-   ]
-  },
-  "near_shin": {
-   "file": "near_shin.png",
-   "pivot": [
-    148,
-    1001
-   ],
-   "crop": [
-    -27,
-    973
-   ]
-  },
-  "near_foot": {
-   "file": "near_foot.png",
-   "pivot": [
-    131,
-    1271
-   ],
-   "crop": [
-    -21,
-    1188
-   ]
-  },
-  "near_thigh": {
-   "file": "near_thigh.png",
-   "pivot": [
-    241,
-    791
-   ],
-   "crop": [
-    39,
-    773
-   ]
-  },
   "torso": {
    "file": "torso.png",
    "pivot": [
     352,
-    791
+    624
    ],
    "crop": [
     0,
@@ -106,34 +40,5 @@
    568
   ]
  },
- "near": {
-  "hip": [
-   241,
-   791
-  ],
-  "knee": [
-   148,
-   1001
-  ],
-  "ankle": [
-   131,
-   1271
-  ],
-  "sole": 130
- },
- "far": {
-  "hip": [
-   471,
-   796
-  ],
-  "knee": [
-   697,
-   951
-  ],
-  "ankle": [
-   590,
-   1246
-  ],
-  "sole": 95
- }
+ "drop": 795
 }

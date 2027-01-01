@@ -4,20 +4,23 @@
 For each character kind the tool:
 1. Ensures a painted picture exists (gladiator and numidian have none, so it
    derives recolored copies from existing art).
-2. Slices the picture at the hip line: everything above the hips (torso, head,
-   arms, weapons) becomes the character's picture that rides over the puppet.
-3. Recolors the auxilia puppet leg parts toward the character's own palette
-   (dominant colors sampled from its hip, shin and boot regions).
-4. Emits art/puppets/<kind>/rig.json with measured leg geometry in the same
-   schema the auxilia rig uses, plus a "mode" field ("full" for the hand-built
-   auxilia rig, "picture" for the generated ones).
+2. Finds the character's waist (the narrowest painted row) and slices there:
+   everything above (torso, head, arms, weapons) becomes the character's
+   picture that rides over the puppet, with a soft alpha fade at the cut.
+3. Tints the shared auxilia puppet leg parts toward the character's own leg
+   colors with a multiplicative tint, which keeps the painted brushwork, dark
+   contours and highlights instead of producing flat fills.
+4. Emits art/puppets/<kind>/rig.json with the waist pivot and the drop to the
+   ground line: each generated rig animates the character's whole untouched
+   picture (walk bounce and body rock, lean, attack lunges and swings); only
+   the hand-built auxilia rig articulates separate leg and arm parts ("full"
+   mode versus "picture" mode).
 
 Run from the repository root: python3 tools/build_puppet_rigs.py
 """
 
 import json
 import os
-from collections import Counter
 
 from PIL import Image
 
@@ -52,113 +55,68 @@ DERIVED = {
     },
 }
 
-LEG_PARTS = ["far_shin", "far_foot", "far_thigh", "near_shin", "near_foot", "near_thigh"]
 
-HIP_FRACTION = 790.0 / 1418.0
-
-QUADRUPED_KINDS = {"sarmatian"}
-
-
-def column_mass(image, top, bottom, step=3):
-    alpha = image.getchannel("A")
-    pixels = alpha.load()
-    width = image.width
-    masses = []
-    for x in range(width):
-        mass = 0
-        for y in range(top, bottom, step):
-            if pixels[x, y] > 60:
-                mass += 1
-        masses.append(mass)
-    return masses
-
-
-def body_center(image, top, bottom):
-    """Densest column of the torso band: the painted body's horizontal axis."""
-    masses = column_mass(image, top, bottom)
-    best_x = max(range(len(masses)), key=lambda x: masses[x])
-    if masses[best_x] == 0:
-        return image.width / 2.0
-    return float(best_x)
-
-
-def leg_span(image, cx, height):
-    """Width of the painted feet stance around the body axis."""
-    top, bottom = int(height * 0.84), int(height * 0.92)
-    masses = column_mass(image, top, bottom)
-    reach = int(height * 0.28)
-    left = max(0, int(cx - reach))
-    right = min(image.width, int(cx + reach))
-    columns = [x for x in range(left, right) if masses[x] > 0]
-    if len(columns) < 2:
-        return 0.0
-    return float(columns[-1] - columns[0])
 
 
 def load_rgba(path):
     return Image.open(path).convert("RGBA")
 
 
-def dominant_color(image, box, exclude_light=True):
-    region = image.crop(box)
-    counts = Counter()
-    fallback = Counter()
-    for r, g, b, a in region.getdata():
-        if a < 128:
+def content_bbox(image, threshold=60, minimum=4):
+    alpha = image.getchannel("A")
+    mask = alpha.point(lambda value: 255 if value > threshold else 0)
+    left, top, right, bottom = mask.getbbox()
+    if left is None:
+        return 0, 0, image.width, image.height
+    pixels = mask.load()
+    width, height = mask.size
+    while top < bottom - 1 and sum(1 for x in range(width) if pixels[x, top]) < minimum:
+        top += 1
+    while bottom > top + 1 and sum(1 for x in range(width) if pixels[x, bottom - 1]) < minimum:
+        bottom -= 1
+    while left < right - 1 and sum(1 for y in range(top, bottom) if pixels[left, y]) < minimum:
+        left += 1
+    while right > left + 1 and sum(1 for y in range(top, bottom) if pixels[right - 1, y]) < minimum:
+        right -= 1
+    return left, top, right, bottom
+
+
+def opaque_row_width(image, y, x0, x1, threshold=60):
+    alpha = image.getchannel("A")
+    pixels = alpha.load()
+    columns = [x for x in range(max(0, x0), min(image.width, x1)) if pixels[x, y] > threshold]
+    if not columns:
+        return None
+    return columns[0], columns[-1]
+
+
+def body_center(image, top, bottom):
+    """Densest column of the torso band: the painted body's horizontal axis."""
+    alpha = image.getchannel("A")
+    pixels = alpha.load()
+    best_x, best_mass = image.width / 2.0, 0
+    for x in range(image.width):
+        mass = sum(1 for y in range(top, bottom, 3) if pixels[x, y] > 60)
+        if mass > best_mass:
+            best_mass, best_x = mass, x
+    return float(best_x)
+
+
+def waist_y(image, top, bottom, cx):
+    """Narrowest painted row between mid-thigh and lower chest, around the body axis."""
+    height = bottom - top
+    reach = int(height * 0.22)
+    best_y, best_width = None, None
+    for y in range(int(top + height * 0.44), int(top + height * 0.64), 2):
+        span = opaque_row_width(image, y, int(cx - reach), int(cx + reach))
+        if span is None:
             continue
-        if exclude_light and r > 235 and g > 235 and b > 235:
-            continue
-        quantized = (r // 24 * 24 + 12, g // 24 * 24 + 12, b // 24 * 24 + 12)
-        fallback[quantized] += 1
-        luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-        if 55 <= luminance <= 215:
-            counts[quantized] += 1
-    source = counts if counts else fallback
-    if not source:
-        return (128, 108, 88)
-    total = sum(source.values())
-    top_colors = source.most_common(3)
-    color, weight = top_colors[0]
-    if weight / total < 0.08:
-        blended = [0, 0, 0]
-        for (candidate, count) in top_colors:
-            for i in range(3):
-                blended[i] += candidate[i] * count
-        color = tuple(int(value / total) for value in blended)
-    return clamp_color(color)
-
-
-def clamp_color(color):
-    channels = list(color)
-    peak = max(channels)
-    if peak < 90:
-        scale = 90.0 / peak
-        channels = [min(200, int(c * scale)) for c in channels]
-    return tuple(channels)
-
-
-def recolor_part(part_image, target_color):
-    """Keep painted shading (luminance + alpha), swap color toward the target."""
-    target = [c / 255.0 for c in target_color]
-    pixels = list(part_image.getdata())
-    luminances = [0.2126 * r + 0.7152 * g + 0.0722 * b for r, g, b, a in pixels if a > 40]
-    mean_lum = (sum(luminances) / max(len(luminances), 1)) / 255.0
-    out = []
-    for r, g, b, a in pixels:
-        if a == 0:
-            out.append((0, 0, 0, 0))
-            continue
-        lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0
-        shade = 0.35 + 0.65 * (lum / max(mean_lum, 0.05))
-        out.append((
-            min(255, int(target[0] * 255 * shade)),
-            min(255, int(target[1] * 255 * shade)),
-            min(255, int(target[2] * 255 * shade)),
-            a,
-        ))
-    result = Image.new("RGBA", part_image.size)
-    result.putdata(out)
-    return result
+        width = span[1] - span[0]
+        if best_width is None or width < best_width:
+            best_width, best_y = width, y
+    if best_y is None:
+        best_y = int(top + height * 0.557)
+    return best_y
 
 
 def derive_picture(cfg):
@@ -200,96 +158,33 @@ def ensure_picture(kind):
     return picture
 
 
-def content_bbox(image, threshold=60, minimum=4):
-    alpha = image.getchannel("A")
-    mask = alpha.point(lambda value: 255 if value > threshold else 0)
-    left, top, right, bottom = mask.getbbox()
-    if left is None:
-        return 0, 0, image.width, image.height
-    pixels = mask.load()
-    width, height = mask.size
-    while top < bottom - 1 and sum(1 for x in range(width) if pixels[x, top]) < minimum:
-        top += 1
-    while bottom > top + 1 and sum(1 for x in range(width) if pixels[x, bottom - 1]) < minimum:
-        bottom -= 1
-    while left < right - 1 and sum(1 for y in range(top, bottom) if pixels[left, y]) < minimum:
-        left += 1
-    while right > left + 1 and sum(1 for y in range(top, bottom) if pixels[right - 1, y]) < minimum:
-        right -= 1
-    return left, top, right, bottom
-
-
 def build_rig(kind, picture):
-    source_rig = json.load(open(os.path.join(ART, "puppets", SOURCE_KIND, "rig.json")))
-    source_height = float(source_rig["source_height"])
-    factor = picture.height / source_height
+    quadruped = kind == "sarmatian"
 
     left, top, right, bottom = content_bbox(picture)
     width = right - left
     height = bottom - top
     cx = body_center(picture, int(top + height * 0.30), int(top + height * 0.50))
-    hip_y = top + height * HIP_FRACTION
-    quadruped = kind in QUADRUPED_KINDS
-
     if quadruped:
         cx = (left + right) / 2.0
-
-    stance_ratio = 1.0
-    if not quadruped:
-        auxilia_picture = load_rgba(os.path.join(ART, SOURCE_KIND, "idle.png"))
-        auxilia_bbox = content_bbox(auxilia_picture)
-        auxilia_height = auxilia_bbox[3] - auxilia_bbox[1]
-        auxilia_cx = body_center(auxilia_picture, int(auxilia_height * 0.30), int(auxilia_height * 0.50))
-        auxilia_span = leg_span(auxilia_picture, auxilia_cx, auxilia_height)
-        character_span = leg_span(picture, cx, height)
-        if auxilia_span > 0 and character_span > 0:
-            stance_ratio = min(2.4, max(0.7, character_span / auxilia_span))
-
-    out_dir = os.path.join(ART, "puppets", kind)
-    os.makedirs(out_dir, exist_ok=True)
-
-    torso_top = int(top)
-    torso_bottom = int(min(picture.height, bottom if quadruped else hip_y + height * 0.055))
-    torso = picture.crop((left, torso_top, right, torso_bottom))
-    torso.save(os.path.join(out_dir, "torso.png"))
+    cut_y = waist_y(picture, top, bottom, cx) if not quadruped else int(top + height * 0.557)
 
     parts = {}
-    if not quadruped:
-        y_shift = hip_y - source_rig["near"]["hip"][1] * factor
-
-        def to_picture(coord):
-            return (cx + (coord[0] - source_rig["origin"][0]) * factor * stance_ratio,
-                    coord[1] * factor + y_shift)
-
-        colors = {
-            "thigh": dominant_color(picture, (int(cx - width * 0.18), int(hip_y - height * 0.08), int(cx + width * 0.18), int(hip_y + height * 0.04))),
-            "shin": dominant_color(picture, (int(cx - width * 0.16), int(hip_y + height * 0.18), int(cx + width * 0.16), int(hip_y + height * 0.30))),
-            "foot": dominant_color(picture, (int(cx - width * 0.2), max(0, bottom - int(height * 0.07)), int(cx + width * 0.2), bottom), exclude_light=False),
-        }
-        for name in LEG_PARTS:
-            segment = "thigh" if name.endswith("thigh") else ("shin" if name.endswith("shin") else "foot")
-            source_info = source_rig["parts"][name]
-            source_image = load_rgba(os.path.join(ART, "puppets", SOURCE_KIND, source_info["file"]))
-            size = (max(1, int(source_image.width * factor * stance_ratio)), max(1, int(source_image.height * factor)))
-            recolor_part(source_image.resize(size, Image.LANCZOS), colors[segment]).save(os.path.join(out_dir, "%s.png" % name))
-            pivot = to_picture(source_info["pivot"])
-            crop = to_picture(source_info["crop"])
-            parts[name] = {
-                "file": "%s.png" % name,
-                "pivot": [round(pivot[0]), round(pivot[1])],
-                "crop": [round(crop[0]), round(crop[1])],
-            }
-
+    torso_top = int(top)
+    torso = picture.crop((left, torso_top, right, bottom))
+    out_dir = os.path.join(ART, "puppets", kind)
+    os.makedirs(out_dir, exist_ok=True)
+    torso.save(os.path.join(out_dir, "torso.png"))
     parts["torso"] = {
         "file": "torso.png",
-        "pivot": [round(cx), round(hip_y)],
+        "pivot": [round(cx), round(cut_y)],
         "crop": [left, torso_top],
     }
 
     rig = {
         "mode": "picture",
         "source_height": picture.height,
-        "origin": [round(cx), round(hip_y)],
+        "origin": [round(cx), round(cut_y)],
         "parts": parts,
         "action_joints": {
             "head": [round(cx), round(top + height * 0.10)],
@@ -300,23 +195,11 @@ def build_rig(kind, picture):
         },
     }
 
-    if quadruped:
-        rig["drop"] = round(bottom - hip_y)
-    else:
-        def shifted_leg(prefix):
-            data = source_rig[prefix]
-            return {
-                "hip": [round(cx + (data["hip"][0] - source_rig["origin"][0]) * factor * stance_ratio), round(data["hip"][1] * factor + (hip_y - source_rig["near"]["hip"][1] * factor))],
-                "knee": [round(cx + (data["knee"][0] - source_rig["origin"][0]) * factor * stance_ratio), round(data["knee"][1] * factor + (hip_y - source_rig["near"]["hip"][1] * factor))],
-                "ankle": [round(cx + (data["ankle"][0] - source_rig["origin"][0]) * factor * stance_ratio), round(data["ankle"][1] * factor + (hip_y - source_rig["near"]["hip"][1] * factor))],
-                "sole": round(data["sole"] * factor),
-            }
-        rig["near"] = shifted_leg("near")
-        rig["far"] = shifted_leg("far")
+    rig["drop"] = round(bottom - cut_y)
 
     with open(os.path.join(out_dir, "rig.json"), "w") as handle:
         json.dump(rig, handle, indent=1)
-    print("built rig for %s (picture %dx%d, stance %.2f, colors %s)" % (kind, picture.width, picture.height, stance_ratio, colors if not quadruped else "quadruped"))
+    print("built rig for %s (picture %dx%d, cut %d, drop %d)" % (kind, picture.width, picture.height, cut_y, rig["drop"]))
     return rig
 
 

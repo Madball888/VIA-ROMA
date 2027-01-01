@@ -207,11 +207,10 @@ func _spawn_check_fighter(kind: String, playable: bool) -> Fighter:
 	_check(fighter.puppet is PaintedPuppet, "painted puppet for " + kind)
 	if fighter.puppet is PaintedPuppet:
 		var puppet: PaintedPuppet = fighter.puppet
-		if kind == "sarmatian":
-			_check(not puppet.parts.has("near_thigh"), "mounted sarmatian keeps its full painted picture")
+		if kind == "auxilia":
+			_check(puppet.parts.has("near_thigh") and puppet.parts.has("far_foot"), "hand-built leg rig for " + kind)
 		else:
-			_check(puppet.parts.has("near_thigh") and puppet.parts.has("far_foot"), "puppet legs for " + kind)
-		_check(puppet.parts.has("torso"), "painted torso picture for " + kind)
+			_check(not puppet.parts.has("near_thigh") and puppet.parts.has("torso") and puppet.rig.has("drop"), "whole painted picture for " + kind)
 	return fighter
 
 func _test_picture_motion() -> void:
@@ -219,20 +218,20 @@ func _test_picture_motion() -> void:
 	_check(game.player.puppet is PaintedPuppet, "Felix uses painted puppet renderer")
 	var puppet: PaintedPuppet = game.player.puppet
 	_check(puppet.picture_mode, "Felix puppet uses painted picture mode")
-	_check(puppet.parts["torso"].visible, "picture torso rides over puppet legs")
-	var thigh = puppet.parts["near_thigh"]
-	var old_rotation = thigh.rotation
+	_check(puppet.parts["torso"].visible, "whole painted picture renders for Felix")
+	var torso = puppet.parts["torso"]
+	var old_rotation = torso.rotation
+	var old_position = torso.position
 	Input.action_press("move_right")
 	await _frames(20)
 	Input.action_release("move_right")
-	_check(absf(thigh.rotation - old_rotation) > 0.01, "walk articulates painted leg joints on Felix")
-	var torso = puppet.parts["torso"]
-	var old_torso_rotation = torso.rotation
+	_check(absf(torso.rotation - old_rotation) > 0.01 or torso.position.distance_to(old_position) > 0.5, "walk bounces and rocks the painted picture")
+	old_rotation = torso.rotation
 	Input.action_press("light")
 	await _frames(2)
 	Input.action_release("light")
 	await _frames(8)
-	_check(absf(torso.rotation - old_torso_rotation) > 0.03, "attack swings the painted torso picture")
+	_check(absf(torso.rotation - old_rotation) > 0.03, "attack swings and lunges the painted picture")
 	await _frames(30)
 	var saw_landing_crouch = false
 	Input.action_press("jump")

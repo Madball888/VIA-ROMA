@@ -3,14 +3,14 @@
  "source_height": 1399,
  "origin": [
   785,
-  780
+  779
  ],
  "parts": {
   "torso": {
    "file": "torso.png",
    "pivot": [
     785,
-    780
+    779
    ],
    "crop": [
     15,
@@ -40,5 +40,5 @@
    560
   ]
  },
- "drop": 619
+ "drop": 620
 }
