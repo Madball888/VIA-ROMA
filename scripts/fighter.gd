@@ -65,7 +65,7 @@ func _ready() -> void:
 	collision.position = Vector2(0, -55)
 	add_child(collision)
 	add_to_group("players" if is_player else "enemies")
-	if kind == "auxilia" and ResourceLoader.exists("res://art/puppets/auxilia/rig.json"):
+	if ResourceLoader.exists("res://art/puppets/%s/rig.json" % kind):
 		puppet = PuppetVisual.new()
 		puppet.fighter = self
 		add_child(puppet)

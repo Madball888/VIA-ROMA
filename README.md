@@ -16,7 +16,7 @@ This branch also retains the expanded standalone HTML/JavaScript version from th
 - Prologue, campaign stories, pause, options, controls, inventory, and victory screens
 - Keyboard and Xbox controller input
 - Procedural sound effects and generative music
-- Painted backgrounds and sprites, plus an articulated painted-puppet rig for Valeria's walking and combat animation
+- Painted backgrounds and sprites, plus an articulated painted-puppet rig for every character: each fighter's painted picture rides over procedurally re-colored puppet legs with foot planting, gait blending, acceleration lean, landing crouch, and keyframed attack swings (Valeria additionally uses a fully hand-built rig with articulated arms and weapons)
 
 ## Run
 
@@ -74,6 +74,6 @@ Equipment, display/audio options, hi-score, and cleared-stage progress are store
 
 ## Assets
 
-The painted artwork is reused from the existing VIA ROMA project. Cinzel is distributed under the SIL Open Font License; see `assets/fonts/OFL.txt`. Audio is synthesized at runtime and requires no external sound files.
+The painted artwork is reused from the existing VIA ROMA project. `tools/build_puppet_rigs.py` generates the per-character puppet rigs under `art/puppets/` (slicing each painted picture at the hip, re-coloring the shared puppet legs to the character's palette, and measuring the rig geometry); rerun it after changing any `art/<kind>/idle.png`. Rest pose previews are written to `docs/previews/`. Cinzel is distributed under the SIL Open Font License; see `assets/fonts/OFL.txt`. Audio is synthesized at runtime and requires no external sound files.
 
 Native Godot 4 development with generative AI tools. Movement implementation references the Godot `CharacterBody2D` documentation.

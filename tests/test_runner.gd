@@ -40,6 +40,8 @@ func _run() -> void:
 	_check(game.player.is_on_floor(), "player settles on physics floor")
 	await _test_movement()
 	await _test_puppet()
+	await _test_all_puppets()
+	await _test_picture_motion()
 	await _test_jump_and_dash()
 	await _test_player_combat()
 	await _test_enemy_attack_and_parry()
@@ -179,6 +181,69 @@ func _test_puppet() -> void:
 	_check(absf(arm.rotation - old_arm_rotation) > 0.05, "attack articulates painted arm")
 	await _frames(30)
 	_check(puppet.parts["body"].visible and not puppet.parts["torso"].visible, "attack recovery restores assembled body")
+
+func _test_all_puppets() -> void:
+	await _reset_stage()
+	for kind in Data.CHARS:
+		var fighter = await _spawn_check_fighter(kind, true)
+		if is_instance_valid(fighter):
+			fighter.queue_free()
+	for kind in Data.ENEMY_DEF:
+		var fighter = await _spawn_check_fighter(kind, false)
+		if is_instance_valid(fighter):
+			fighter.queue_free()
+	await _frames(2)
+
+func _spawn_check_fighter(kind: String, playable: bool) -> Fighter:
+	var fighter = FighterScript.new()
+	if playable:
+		fighter.setup_player(kind, {})
+	else:
+		fighter.setup_enemy(kind, "warrior")
+	fighter.position = Vector2(140 + (fighter.get_instance_id() % 300), Data.GROUND)
+	fighter.depth = 0.5
+	game.current_stage.add_child(fighter)
+	await _frames(2)
+	_check(fighter.puppet is PaintedPuppet, "painted puppet for " + kind)
+	if fighter.puppet is PaintedPuppet:
+		var puppet: PaintedPuppet = fighter.puppet
+		if kind == "sarmatian":
+			_check(not puppet.parts.has("near_thigh"), "mounted sarmatian keeps its full painted picture")
+		else:
+			_check(puppet.parts.has("near_thigh") and puppet.parts.has("far_foot"), "puppet legs for " + kind)
+		_check(puppet.parts.has("torso"), "painted torso picture for " + kind)
+	return fighter
+
+func _test_picture_motion() -> void:
+	await _reset_stage()
+	_check(game.player.puppet is PaintedPuppet, "Felix uses painted puppet renderer")
+	var puppet: PaintedPuppet = game.player.puppet
+	_check(puppet.picture_mode, "Felix puppet uses painted picture mode")
+	_check(puppet.parts["torso"].visible, "picture torso rides over puppet legs")
+	var thigh = puppet.parts["near_thigh"]
+	var old_rotation = thigh.rotation
+	Input.action_press("move_right")
+	await _frames(20)
+	Input.action_release("move_right")
+	_check(absf(thigh.rotation - old_rotation) > 0.01, "walk articulates painted leg joints on Felix")
+	var torso = puppet.parts["torso"]
+	var old_torso_rotation = torso.rotation
+	Input.action_press("light")
+	await _frames(2)
+	Input.action_release("light")
+	await _frames(8)
+	_check(absf(torso.rotation - old_torso_rotation) > 0.03, "attack swings the painted torso picture")
+	await _frames(30)
+	var saw_landing_crouch = false
+	Input.action_press("jump")
+	await _frames(2)
+	Input.action_release("jump")
+	for i in range(45):
+		await _frames(1)
+		if game.player.puppet.land_time > 0.0:
+			saw_landing_crouch = true
+	_check(saw_landing_crouch, "landing crouch plays after a jump")
+	await _frames(30)
 
 func _test_jump_and_dash() -> void:
 	await _reset_stage()

@@ -1,0 +1,139 @@
+{
+ "mode": "picture",
+ "source_height": 1415,
+ "origin": [
+  218,
+  788
+ ],
+ "parts": {
+  "far_shin": {
+   "file": "far_shin.png",
+   "pivot": [
+    439,
+    948
+   ],
+   "crop": [
+    302,
+    910
+   ]
+  },
+  "far_foot": {
+   "file": "far_foot.png",
+   "pivot": [
+    370,
+    1242
+   ],
+   "crop": [
+    301,
+    1170
+   ]
+  },
+  "far_thigh": {
+   "file": "far_thigh.png",
+   "pivot": [
+    294,
+    793
+   ],
+   "crop": [
+    235,
+    750
+   ]
+  },
+  "near_shin": {
+   "file": "near_shin.png",
+   "pivot": [
+    87,
+    998
+   ],
+   "crop": [
+    -25,
+    970
+   ]
+  },
+  "near_foot": {
+   "file": "near_foot.png",
+   "pivot": [
+    76,
+    1267
+   ],
+   "crop": [
+    -20,
+    1184
+   ]
+  },
+  "near_thigh": {
+   "file": "near_thigh.png",
+   "pivot": [
+    147,
+    788
+   ],
+   "crop": [
+    18,
+    770
+   ]
+  },
+  "torso": {
+   "file": "torso.png",
+   "pivot": [
+    218,
+    788
+   ],
+   "crop": [
+    5,
+    0
+   ]
+  }
+ },
+ "action_joints": {
+  "head": [
+   218,
+   142
+  ],
+  "shoulder": [
+   128,
+   368
+  ],
+  "elbow": [
+   106,
+   566
+  ],
+  "grip": [
+   128,
+   778
+  ],
+  "far_grip": [
+   353,
+   566
+  ]
+ },
+ "near": {
+  "hip": [
+   147,
+   788
+  ],
+  "knee": [
+   87,
+   998
+  ],
+  "ankle": [
+   76,
+   1267
+  ],
+  "sole": 130
+ },
+ "far": {
+  "hip": [
+   294,
+   793
+  ],
+  "knee": [
+   439,
+   948
+  ],
+  "ankle": [
+   370,
+   1242
+  ],
+  "sole": 95
+ }
+}
