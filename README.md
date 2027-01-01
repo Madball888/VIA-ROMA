@@ -1,6 +1,8 @@
 # VIA ROMA — Steel of the Legions
 
-Native Godot 4 rebuild of the VIA ROMA arcade beat-'em-up. The game uses `CharacterBody2D` and `move_and_slide()` for acceleration, floor collision, jumping, fighter separation, destructible obstacles, and wave barriers. The legacy `VIA-ROMA.html` file is not used by this project.
+Native Godot 4 rebuild of the VIA ROMA arcade beat-'em-up. The game uses `CharacterBody2D` and `move_and_slide()` for acceleration, floor collision, jumping, fighter separation, destructible obstacles, and wave barriers.
+
+This branch also retains the expanded standalone HTML/JavaScript version from the Conan rework. The two implementations are separate: Godot does not use `VIA-ROMA.html`, and the legacy browser game does not use the Godot scripts or Web export.
 
 ## Included
 
@@ -42,6 +44,10 @@ python3 -m http.server 8060 --bind 127.0.0.1 --directory web
 ```
 
 Open `http://127.0.0.1:8060/` only on the local machine. The preset disables thread support, so the build does not require cross-origin isolation headers. A generated Web build is included in `web/` for direct play; regenerate it after changing the source.
+
+## Legacy HTML preview
+
+Open `VIA-ROMA.html` directly for the standalone HTML/JavaScript version. The root `index.html` redirects to that file for GitHub Pages, while the native Godot Web export remains available separately at `web/index.html`. After changing files under `art/`, run `python3 tools/embed_art.py` to refresh the legacy game's embedded sprite manifest; this does not update the Godot Web export.
 
 ## Controls
 
