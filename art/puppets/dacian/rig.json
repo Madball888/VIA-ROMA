@@ -1,0 +1,44 @@
+{
+ "mode": "picture",
+ "source_height": 1417,
+ "origin": [
+  228,
+  889
+ ],
+ "parts": {
+  "torso": {
+   "file": "torso.png",
+   "pivot": [
+    228,
+    889
+   ],
+   "crop": [
+    2,
+    0
+   ]
+  }
+ },
+ "action_joints": {
+  "head": [
+   228,
+   142
+  ],
+  "shoulder": [
+   146,
+   368
+  ],
+  "elbow": [
+   125,
+   567
+  ],
+  "grip": [
+   146,
+   779
+  ],
+  "far_grip": [
+   351,
+   567
+  ]
+ },
+ "drop": 528
+}
